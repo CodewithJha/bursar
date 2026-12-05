@@ -48,6 +48,7 @@ export default tseslint.config(
         process: 'readonly',
         console: 'readonly',
         HTMLCanvasElement: 'readonly',
+        performance: 'readonly',
       },
     },
     rules: { 'no-console': 'off' },

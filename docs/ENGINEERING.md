@@ -68,7 +68,7 @@ Rules:
 | Adapters | Vitest with recorded fixtures | Request building (JQL, URLs), response parsing, retry on 429 | fixtures stored under `src/testing/fixtures`, no network |
 | Contracts and config | Vitest | zod schemas accept and reject; env parsing defaults and failures; manifest-consistency | all pass |
 | Frontend | Vitest + Testing Library (jsdom) | Key components and states (empty, loading, error, data) | smoke per feature |
-| Accessibility | `@axe-core/playwright` on the built frontend (optional until Phase 8) | No serious violations | pass before submission |
+| Accessibility | `npm run check:browser` (`scripts/browser-check.mjs`: `@axe-core/playwright` on the built frontend with a stubbed bridge, light, dark, reduced motion and no-WebGL; also checks the gzip budgets). Needs `npx playwright install chromium-headless-shell` once; not part of `npm run check` | No serious or critical violations | pass before submission |
 | End to end | Manual script on the demo site (see [DEMO.md](DEMO.md)) | Real Jira, Confluence, Rovo | before each release |
 
 Rules: write the test with the code; fix a bug by adding a failing test first; tests do not call the network or the real clock; no snapshot tests of large objects; fixtures use fictional data only.

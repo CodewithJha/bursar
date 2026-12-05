@@ -46,6 +46,8 @@ Custom UI rules from the docs (read 2026-12-05): the app runs in an iframe; all 
 
 ### 3D feasibility
 
+**Decision (Phase 8, 2026-12-05): Spike A is PENDING a human browser check on the demo site.** The scenes ship with runtime detection: Bursar creates a WebGL context at load, and if that fails (or three.js throws while starting inside the Forge iframe) it draws the same three objects with CSS 3D. Both paths were verified only in local headless Chromium (software WebGL), not in Chrome, Firefox or Safari on the Jira site. Human step: open the deployed page in each browser and read `data-renderer` on `.scene-stage` (`webgl` = pass, `css` = fallback in use), note any CSP error in the console, and record the result here. Frame rate on real hardware is also unmeasured; rendering is on demand, so an idle page draws nothing.
+
 | Question | Finding |
 |---|---|
 | Is a WebGL canvas allowed in Forge Custom UI? | **Not documented either way.** The documented iframe sandbox and feature policy do not mention WebGL, and bundled same-origin scripts are allowed. Treat as feasible but unproven. |
