@@ -1,0 +1,72 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { copy } from '../copy/en';
+import { fail, mockResolvers, ok } from '../test/bridge';
+import { makeDetail, makeGrant, makeHealth } from '../test/fixtures';
+import { App } from './App';
+
+vi.mock('@forge/bridge', () => ({
+  invoke: vi.fn(),
+  view: {
+    getContext: vi.fn().mockRejectedValue(new Error('outside Jira')),
+    theme: { enable: vi.fn() },
+  },
+}));
+
+const page = (items: unknown[]): unknown => ok({ items, skipped: 0 });
+
+describe('App', () => {
+  it('shows the onboarding empty state when there are no grants', async () => {
+    mockResolvers({ listGrants: () => page([]) });
+    render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: copy.onboarding.heading }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      within(screen.getByRole('main')).getByRole('button', { name: copy.grants.add }),
+    );
+    expect(screen.getByRole('form', { name: copy.form.grant.newHeading })).toBeInTheDocument();
+  });
+
+  it('shows an error with retry when the list fails', async () => {
+    mockResolvers({
+      listGrants: () =>
+        fail('STORAGE_FAILED', 'Bursar could not read or write its data. Try again.'),
+    });
+    render(<App />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Bursar could not read or write its data.',
+    );
+    expect(screen.getByRole('button', { name: copy.grants.retry })).toBeInTheDocument();
+  });
+
+  it('lists grants with status, opens the first and selects another on click', async () => {
+    const other = makeGrant({
+      grantId: '1b4e28ba-2fa1-4d3b-a3f5-9e4d5c6b7a80',
+      payload: { ...makeGrant().payload, title: 'Summer Reading Camp' },
+    });
+    mockResolvers({
+      listGrants: (payload) =>
+        page((payload as { status: string }).status === 'active' ? [makeGrant()] : [other]),
+      getGrant: (payload) => {
+        const detail = makeDetail();
+        const id = (payload as { grantId: string }).grantId;
+        return ok(id === other.grantId ? { ...detail, grant: other } : detail);
+      },
+      getGrantStatus: () => ok(makeHealth()),
+    });
+    render(<App />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Reading Together 2026' }),
+    ).toBeInTheDocument();
+    const rail = screen.getByRole('navigation', { name: copy.shell.railLabel });
+    expect(await screen.findAllByText(copy.status.at_risk)).not.toHaveLength(0);
+    await userEvent.click(await screen.findByRole('button', { name: /Summer Reading Camp/ }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Summer Reading Camp' }),
+    ).toBeInTheDocument();
+    expect(rail).toContainElement(screen.getByRole('button', { name: /Summer Reading Camp/ }));
+  });
+});
