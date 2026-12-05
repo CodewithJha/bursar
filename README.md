@@ -53,7 +53,7 @@ Install on Jira first, then Confluence. After a scope change, run `npx forge ins
 
 Configuration lives in Forge environment variables, never in code. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#configuration-reference).
 
-### Install from the Marketplace-free link
+### Install from a link
 
 Installation link: `TODO(developer console, Distribution page)`. Installers must be site admins.
 
