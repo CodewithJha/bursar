@@ -30,7 +30,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.test.ts', 'src/testing/**', 'src/config/constants.ts', 'vitest.config.ts'],
+    files: [
+      '**/*.test.{ts,tsx}',
+      'src/testing/**',
+      'src/config/constants.ts',
+      '**/vitest.config.ts',
+      'frontend/src/lib/constants.ts',
+    ],
     rules: { 'no-magic-numbers': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   // Layer and Forge import rules from docs/ARCHITECTURE.md; later blocks replace earlier ones per file.

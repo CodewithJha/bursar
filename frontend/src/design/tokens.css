@@ -1,6 +1,6 @@
 /* Design tokens from docs/DESIGN.md. The only file that holds colours, font names and raw sizes. */
 :root,
-:root[data-theme='light'] {
+:root[data-scheme='light'] {
   --surface-page: #f3eee4;
   --surface-raised: #faf7f1;
   --surface-sunken: #e9e2d3;
@@ -20,7 +20,7 @@
   --scrim: rgb(30 39 35 / 40%);
 }
 
-:root[data-theme='dark'] {
+:root[data-scheme='dark'] {
   --surface-page: #171c1a;
   --surface-raised: #1f2623;
   --surface-sunken: #121615;
@@ -98,7 +98,7 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
-:root[data-theme='dark'] {
+:root[data-scheme='dark'] {
   color-scheme: dark;
 }
 

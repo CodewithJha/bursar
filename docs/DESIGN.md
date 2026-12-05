@@ -71,7 +71,7 @@ Why this palette: warm paper, green-black ink and a clay-red seal come from phys
 | `--madder-700` | `#E58B84` | 6.2:1 on raised |
 | `--teal-700` | `#7FB5B8` | Focus ring, 7.6:1 on page |
 
-Dark mode follows Jira: read `theme.colorMode` from `view.getContext()` (typed as a partial theme state in `@forge/bridge` 7.4.0) and set `data-theme="light|dark"` on `<html>`. If it is missing or `auto`, fall back to `prefers-color-scheme`. Confirm in Phase 4 how the value updates when the user switches theme in Jira. Do not mix Atlassian design tokens with ours.
+Dark mode follows Jira: read `theme.colorMode` from `view.getContext()` (typed as a partial theme state in `@forge/bridge` 7.4.0) and set `data-scheme="light|dark"` on `<html>`. If it is missing or `auto`, fall back to `prefers-color-scheme`. Confirm in Phase 4 how the value updates when the user switches theme in Jira. Do not mix Atlassian design tokens with ours. The attribute is `data-scheme`, not `data-theme`, because `view.theme.enable()` makes Atlaskit write its own `data-theme` value on `<html>`; the frontend also watches Atlaskit's `data-color-mode` attribute to follow Jira theme switches.
 
 Rules: body text uses `--ink-900` or `--ink-600` only. Status colour is applied to the mark and the label text, not to row backgrounds. Maximum four hues visible in one view.
 
@@ -188,7 +188,7 @@ Bursar renders inside Jira's page frame, so it behaves like a good guest:
 ## 13. Token file skeleton
 
 ```css
-:root[data-theme='light'] {
+:root[data-scheme='light'] {
   --surface-page: #F3EEE4;
   --surface-raised: #FAF7F1;
   --surface-sunken: #E9E2D3;
@@ -205,7 +205,7 @@ Bursar renders inside Jira's page frame, so it behaves like a good guest:
   --madder-700: #972E2A;
   --teal-700: #2B5A5E;
 }
-:root[data-theme='dark'] {
+:root[data-scheme='dark'] {
   --surface-page: #171C1A;
   --surface-raised: #1F2623;
   --surface-sunken: #121615;

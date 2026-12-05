@@ -1,24 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { copy } from '../copy/en';
-import { ping } from '../lib/api';
+import { initTheme } from '../lib/theme';
 
 export function App(): React.JSX.Element {
-  const [message, setMessage] = useState<string>(copy.pingLoading);
-
   useEffect(() => {
-    ping()
-      .then((data) => {
-        setMessage(`${copy.pingOk} ${data}`);
-      })
-      .catch(() => {
-        setMessage(copy.pingFailed);
-      });
+    void initTheme();
   }, []);
 
   return (
     <main>
       <h1>{copy.appName}</h1>
-      <p role="status">{message}</p>
     </main>
   );
 }
