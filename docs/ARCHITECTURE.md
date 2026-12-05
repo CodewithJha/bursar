@@ -161,6 +161,23 @@ UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads oblig
 
 `contextService.findRelated(grantId)` uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete"). Exact query fields are confirmed by introspection in Phase 7; do not rely on the catalogue in this doc.
 
+#### Teamwork Graph queries (Phase 7 spike)
+
+Introspected on 2026-12-05 from `GET https://<site>.atlassian.net/gateway/api/graphql/twg/schema` (SDL; Basic auth works there). The Query root exposes only curated, fixed lookups, each a Relay-style connection with `first` (at most 25) and `after`. The chosen documents were validated against the SDL with `graphql@16` `validate`; they live in `src/adapters/twg/queries.ts`.
+
+| Query | Arguments | Selected fields | Use |
+|---|---|---|---|
+| `confluencePageLinkedConfluencePages` | `id`: page ARI `ari:cloud:confluence:{cloudId}:page/{pageId}` | `... on ConfluencePage { id title webUrl }` | Pages linked from the award letter |
+| `confluencePageContributors` | same | `... on AtlassianUser { id name }` | Who worked on the award letter |
+| `jiraSpaceWorkItems` | `spaceAri`: `ari:cloud:jira:{cloudId}:project/{projectId}` | `... on JiraWorkItem { id key summary webUrl }` | Work in the grant's Jira project |
+
+Every connection returns `edges[].node` and `pageInfo { hasNextPage endCursor }`. Responses are `{ data, errors }`; a non-empty `errors` marks the result partial even on HTTP 200.
+
+Findings:
+- The TWG gateway **rejects API tokens** (HTTP 401 "API tokens are not supported for TWG endpoint"), so queries cannot be exercised with curl; only the schema download works. Queries run only through `requestTeamworkGraph` as a signed-in user, which is why live results are verified on the dev site rather than in this spike.
+- The cloud id for the ARIs comes from the invocation `context.cloudId`; the Jira project id comes from `GET /rest/api/3/project/{key}` for the key prefix of a linked issue.
+- Scopes: `read:graph:page:confluence`, `read:graph:issue:jira`, `read:graph:user:atlassian` (the three the product docs list for page, work-item and user nodes). Adjust only if a deployed call fails with a missing-scope error.
+
 ## Permissions and egress
 
 Minimum scopes (verify with `forge lint` and a deploy; add only what a failing call requires):
