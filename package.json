@@ -12,11 +12,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p frontend",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "forge:lint": "[ ! -f manifest.yml ] || forge lint",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run forge:lint"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build:frontend && npm run forge:lint",
+    "build:frontend": "npm run build --prefix frontend"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

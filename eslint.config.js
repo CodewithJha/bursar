@@ -58,5 +58,16 @@ export default tseslint.config(
   ),
   layer(['src/adapters/**'], ['**/handlers/**'], 'adapters must not import handlers'),
   layer(['src/handlers/**'], [...forgePackages, '**/domain/**'], 'handlers go through services'),
+  layer(
+    ['frontend/**'],
+    [
+      '**/src/config/**',
+      '**/src/domain/**',
+      '**/src/services/**',
+      '**/src/adapters/**',
+      '**/src/handlers/**',
+    ],
+    'frontend imports only src/contracts',
+  ),
   prettier,
 );
