@@ -2,7 +2,9 @@ import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
-const forgePackages = ['@forge/*'];
+const forge = '@forge/*';
+const [api, kvs, resolver] = ['api', 'kvs', 'resolver'].map((name) => `@forge/${name}`);
+const inner = (layers) => layers.map((name) => `**/${name}/**`);
 const layer = (files, group, message) => ({
   files,
   rules: { 'no-restricted-imports': ['error', { patterns: [{ group, message }] }] },
@@ -31,33 +33,33 @@ export default tseslint.config(
     files: ['**/*.test.ts', 'src/testing/**', 'src/config/constants.ts', 'vitest.config.ts'],
     rules: { 'no-magic-numbers': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
   },
-  {
-    files: ['src/**/*.ts'],
-    ignores: ['src/adapters/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: forgePackages, message: 'Only adapters and handler entry points touch Forge' },
-          ],
-        },
-      ],
-    },
-  },
-  // Layer rules from docs/ARCHITECTURE.md
+  // Layer and Forge import rules from docs/ARCHITECTURE.md; later blocks replace earlier ones per file.
+  layer(['src/**/*.ts'], [api, kvs, resolver], 'Forge packages are reached through adapters'),
   layer(
     ['src/domain/**'],
-    [...forgePackages, '**/services/**', '**/adapters/**', '**/handlers/**'],
+    [forge, ...inner(['services', 'adapters', 'handlers'])],
     'domain imports only config and contracts',
   ),
   layer(
     ['src/services/**'],
-    [...forgePackages, '**/adapters/**', '**/handlers/**'],
+    [forge, ...inner(['adapters', 'handlers'])],
     'services depend on ports, not adapters or Forge',
   ),
-  layer(['src/adapters/**'], ['**/handlers/**'], 'adapters must not import handlers'),
-  layer(['src/handlers/**'], [...forgePackages, '**/domain/**'], 'handlers go through services'),
+  layer(
+    ['src/handlers/**'],
+    [api, kvs, ...inner(['domain'])],
+    'handlers go through services; only @forge/resolver is allowed',
+  ),
+  layer(
+    ['src/adapters/**'],
+    [kvs, resolver, ...inner(['handlers'])],
+    'only adapters/storage imports @forge/kvs',
+  ),
+  layer(
+    ['src/adapters/storage/**'],
+    [resolver, ...inner(['handlers'])],
+    'adapters must not import handlers',
+  ),
   layer(
     ['frontend/**'],
     [
