@@ -66,3 +66,17 @@ export const JIRA_MAX_PAGE_SIZE = 100;
 export const PROGRESS_MODES = ['count', 'points'] as const;
 
 export const MS_PER_DAY = 86_400_000;
+
+export const HEALTH_STATUSES = ['on_track', 'at_risk', 'overdue', 'complete', 'unlinked'] as const;
+
+/** Machine-readable explanations attached to a health result; the UI maps them to copy. */
+export const HEALTH_REASONS = {
+  noLinkedWork: 'no_linked_work',
+  allWorkDone: 'all_work_done',
+  pastDue: 'past_due',
+  behindSchedule: 'behind_schedule',
+  blockedWork: 'blocked_work',
+  overdueWork: 'overdue_work',
+  reportDueSoon: 'report_due_soon',
+  onSchedule: 'on_schedule',
+} as const;
