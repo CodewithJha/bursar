@@ -119,7 +119,7 @@ describe('reportService.publish', () => {
     expect(ctx.publisher.pages).toHaveLength(1);
     expect(ctx.publisher.pages[0]).toMatchObject({
       parentPageId: '555',
-      title: 'Reading Together 2026: report for 2026-01-01 to 2026-06-30 (2026-07-02 10:30)',
+      title: 'Reading Together 2026: report for 2026-01-01 to 2026-06-30 (2026-07-02 10:30:45)',
       incomplete: false,
     });
   });

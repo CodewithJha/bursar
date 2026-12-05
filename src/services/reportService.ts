@@ -1,4 +1,4 @@
-import { EVIDENCE_KINDS, ISO_MINUTE_LENGTH, SCHEMA_VERSION } from '../config/constants';
+import { EVIDENCE_KINDS, ISO_SECOND_LENGTH, SCHEMA_VERSION } from '../config/constants';
 import type { Config } from '../config/env';
 import { userError } from '../config/errors';
 import { ENTITIES, ERROR_CODES } from '../config/keys';
@@ -100,7 +100,7 @@ export function createReportService({
         logger.warn('report.rejected', { grantId, sentences: check.rejected.length });
         return { status: 'rejected', rejected: check.rejected };
       }
-      const stamp = clock.now().toISOString().slice(0, ISO_MINUTE_LENGTH).replace('T', ' ');
+      const stamp = clock.now().toISOString().slice(0, ISO_SECOND_LENGTH).replace('T', ' ');
       const record = async (page?: { id: string; url: string }): Promise<ReportRun> => {
         const reportRun: ReportRun = {
           reportRunId: ids.newId(),

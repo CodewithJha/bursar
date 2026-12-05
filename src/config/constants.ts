@@ -46,8 +46,8 @@ export const MIGRATION_LOCK_TTL_SECONDS = 60;
 export const GRANT_STATUSES = ['draft', 'active', 'closed'] as const;
 export const OBLIGATION_KINDS = ['deliverable', 'indicator', 'report', 'restriction'] as const;
 export const LINK_TYPES = ['issue', 'epic', 'jql'] as const;
-/** Length of the YYYY-MM-DDTHH:mm prefix of an ISO timestamp, used to keep report page titles unique. */
-export const ISO_MINUTE_LENGTH = 16;
+/** Length of the YYYY-MM-DDTHH:mm:ss prefix of an ISO timestamp, used to keep report page titles unique. */
+export const ISO_SECOND_LENGTH = 19;
 export const REPORT_RUN_STATUSES = ['published', 'failed'] as const;
 
 /** Input bounds in characters (or items) applied at every boundary. */
