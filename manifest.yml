@@ -16,6 +16,20 @@ modules:
       handler: index.listGrants
     - key: getGrantStatus
       handler: index.getGrantStatus
+  rovo:agent:
+    - key: bursar-advisor
+      name: Bursar Advisor
+      description: Turns a Confluence award letter into a grant draft you confirm, and explains where each grant stands.
+      prompt: resource:agent-resource;prompts/advisor.txt
+      conversationStarters:
+        - Turn an award letter into a grant draft
+        - Which of my grants are at risk?
+        - Where does my active grant stand?
+      actions:
+        - get-award-letter-text
+        - save-grant-draft
+        - list-grants
+        - get-grant-status
   action:
     - key: get-award-letter-text
       name: Get award letter text
@@ -77,6 +91,8 @@ modules:
 resources:
   - key: frontend
     path: frontend/dist
+  - key: agent-resource
+    path: resource/agent
 permissions:
   scopes:
     - storage:app

@@ -1,15 +1,26 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { AGENT } from '../../frontend/src/lib/constants';
 import { ACTIONS, ENTITIES, INDEXES } from '../config/keys';
 import { grantSchema, linkSchema, obligationSchema, reportRunSchema } from '../contracts';
 
 const manifestSchema = z.object({
+  resources: z.array(z.object({ key: z.string(), path: z.string() })),
   permissions: z.object({ scopes: z.array(z.string()) }),
   modules: z.object({
     function: z.array(z.object({ key: z.string(), handler: z.string() })),
+    'rovo:agent': z.array(
+      z.object({
+        key: z.string(),
+        name: z.string().max(30),
+        prompt: z.string(),
+        conversationStarters: z.array(z.string()).min(1),
+        actions: z.array(z.string()),
+      }),
+    ),
     action: z.array(
       z.object({
         key: z.string(),
@@ -104,6 +115,18 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
       expect(declared?.function).toBe(name);
       expect(functions.some((fn) => fn.key === name && fn.handler === `index.${name}`)).toBe(true);
     }
+  });
+
+  it('declares the Bursar Advisor with all four actions and a prompt file that exists', () => {
+    const agents = manifest.modules['rovo:agent'];
+    expect(agents).toHaveLength(1);
+    const [agent] = agents;
+    // The UI opens the agent by this key and name, so they must not drift from the manifest.
+    expect({ key: agent?.key, name: agent?.name }).toEqual(AGENT);
+    expect([...(agent?.actions ?? [])].sort()).toEqual(Object.values(ACTIONS).sort());
+    const [resourceKey = '', file = ''] = (agent?.prompt ?? '').replace('resource:', '').split(';');
+    const resource = manifest.resources.find((item) => item.key === resourceKey);
+    expect(existsSync(join(import.meta.dirname, '../..', resource?.path ?? '', file))).toBe(true);
   });
 
   it('marks only save-grant-draft as a write, with the single grantJson input', () => {
