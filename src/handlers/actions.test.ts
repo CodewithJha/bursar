@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULTS } from '../config/constants';
-import { ACTIONS, ENTITIES } from '../config/keys';
+import { AppError } from '../config/errors';
+import { ACTIONS, ENTITIES, ERROR_CODES } from '../config/keys';
+import { LIMITS } from '../config/constants';
 import { WARNINGS } from '../config/messages';
 import { createGrantService } from '../services/grantService';
 import { createLetterService } from '../services/letterService';
@@ -14,11 +16,13 @@ import { IDS, makeGrant } from '../testing/fixtures/records';
 import { createActions } from './actions';
 import type { Services } from './container';
 
-function setup(page: ConfluencePage = { title: 'Award letter', text: 'Hello', truncated: false }) {
+function setup(
+  page: ConfluencePage = { title: 'Award letter', text: 'Hello', truncated: false },
+  getPageText = vi.fn(() => Promise.resolve(page)),
+) {
   const storage = createMemoryStorage();
   const clock = fixedClock('2026-07-02T00:00:00.000Z');
   const deps = { storage, clock, ids: sequentialIds(), logger: silentLogger };
-  const getPageText = vi.fn(() => Promise.resolve(page));
   const services: Services = {
     config: DEFAULTS,
     logger: silentLogger,
@@ -90,6 +94,105 @@ describe('actions', () => {
     expect(await actions.getGrantStatus({ grantId: IDS.grant })).toMatchObject({
       ok: true,
       data: { grantId: IDS.grant },
+    });
+  });
+});
+
+describe('save-grant-draft failures', () => {
+  const saved = async (storage: ReturnType<typeof setup>['storage']): Promise<number> =>
+    (
+      await storage.query(ENTITIES.grant, {
+        index: 'by-status-due',
+        partition: ['draft'],
+        limit: 10,
+      })
+    ).items.length;
+
+  it.each([
+    ['a field has the wrong format', { ...draftJson, currency: 'pounds' }, ['currency']],
+    [
+      'several fields are bad',
+      { ...draftJson, title: '', currency: 'pounds' },
+      ['title', 'currency'],
+    ],
+    ['a required field is missing', { ...draftJson, funder: undefined }, ['funder']],
+    ['the period ends before it starts', { ...draftJson, periodEnd: '2025-01-01' }, ['periodEnd']],
+    ['the amount is not a whole number', { ...draftJson, amountMinor: 12.5 }, ['amountMinor']],
+  ])('returns the failing field paths and saves nothing when %s', async (_case, input, fields) => {
+    const { actions, storage } = setup();
+    const result = await actions.saveGrantDraft({ grantJson: JSON.stringify(input) });
+    expect(result).toMatchObject({ ok: false, error: { code: ERROR_CODES.validationFailed } });
+    const returned = (result as { error: { fields: string[] } }).error.fields;
+    expect([...returned].sort()).toEqual([...fields].sort());
+    expect(await saved(storage)).toBe(0);
+  });
+
+  it.each([
+    ['text that is not JSON', 'Riverside Foundation, 50,000 GBP'],
+    ['a JSON array', '[]'],
+  ])('rejects %s', async (_case, grantJson) => {
+    const { actions, storage } = setup();
+    expect(await actions.saveGrantDraft({ grantJson })).toMatchObject({
+      ok: false,
+      error: { code: ERROR_CODES.validationFailed },
+    });
+    expect(await saved(storage)).toBe(0);
+  });
+
+  it('reports grantJson as the failing field when it is not JSON', async () => {
+    const { actions } = setup();
+    expect(await actions.saveGrantDraft({ grantJson: '{oops' })).toMatchObject({
+      error: { fields: ['grantJson'] },
+    });
+  });
+
+  it('rejects a missing or oversized grantJson input', async () => {
+    const { actions } = setup();
+    expect(await actions.saveGrantDraft({})).toMatchObject({ ok: false });
+    expect(
+      await actions.saveGrantDraft({ grantJson: 'x'.repeat(LIMITS.maxGrantJsonChars + 1) }),
+    ).toMatchObject({ ok: false, error: { fields: ['grantJson'] } });
+  });
+
+  it('never overwrites an existing grant, whatever grantId the model sends', async () => {
+    const { actions, storage } = setup();
+    await storage.put(ENTITIES.grant, makeGrant());
+    const result = await actions.saveGrantDraft({
+      grantJson: JSON.stringify({ ...draftJson, grantId: IDS.grant }),
+    });
+    expect(result).toMatchObject({ ok: true, data: { status: 'draft' } });
+    expect((result as { data: { grantId: string } }).data.grantId).not.toBe(IDS.grant);
+    expect(await storage.get(ENTITIES.grant, IDS.grant)).toEqual(makeGrant());
+  });
+});
+
+describe('read action failures', () => {
+  it('returns an error envelope when the page cannot be read', async () => {
+    const getPageText = vi.fn(() =>
+      Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true })),
+    );
+    const { actions } = setup(undefined, getPageText);
+    expect(await actions.getAwardLetterText({ pageId: '123' })).toMatchObject({
+      ok: false,
+      error: { code: ERROR_CODES.upstreamFailed },
+    });
+  });
+
+  it('rejects an empty page id before reading anything', async () => {
+    const getPageText = vi.fn();
+    const { actions } = setup(undefined, getPageText);
+    expect(await actions.getAwardLetterText({ pageId: '' })).toMatchObject({
+      ok: false,
+      error: { fields: ['pageId'] },
+    });
+    expect(getPageText).not.toHaveBeenCalled();
+  });
+
+  it('reports an unknown grant as not found', async () => {
+    const { actions } = setup();
+    expect(await actions.getGrantStatus({ grantId: IDS.grant })).toMatchObject({
+      ok: false,
+      error: { code: ERROR_CODES.notFound },
     });
   });
 });
