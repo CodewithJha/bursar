@@ -31,5 +31,28 @@ export const ENV_VARS = {
   featureDemoSeed: 'BURSAR_FEATURE_DEMO_SEED',
 } as const;
 
+/** Version stamped on every stored record; bump with a migration when a record shape changes. */
+export const SCHEMA_VERSION = 1;
+
+export const GRANT_STATUSES = ['draft', 'active', 'closed'] as const;
+export const OBLIGATION_KINDS = ['deliverable', 'indicator', 'report', 'restriction'] as const;
+export const LINK_TYPES = ['issue', 'epic', 'jql'] as const;
+export const REPORT_RUN_STATUSES = ['published', 'failed'] as const;
+
+/** Input bounds in characters (or items) applied at every boundary. */
+export const LIMITS = {
+  titleChars: 200,
+  textChars: 2000,
+  idChars: 100,
+  maxJqlChars: 1000,
+  /** Size of the grantJson string an agent may submit. */
+  maxGrantJsonChars: 20_000,
+  listPageSize: 50,
+  cursorChars: 500,
+} as const;
+
+/** ISO 4217 alphabetic code. */
+export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
+
 /** Upper bound the Jira search API accepts for maxResults. */
 export const JIRA_MAX_PAGE_SIZE = 100;

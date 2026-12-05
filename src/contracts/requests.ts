@@ -1,0 +1,34 @@
+import { z } from 'zod';
+import { LIMITS } from '../config/constants';
+import { idSchema } from './common';
+import { saveGrantInputSchema } from './grant';
+import { saveLinkInputSchema } from './link';
+import { saveObligationInputSchema } from './obligation';
+
+export const grantIdRequestSchema = z.object({ grantId: idSchema });
+export const linkIdRequestSchema = z.object({ linkId: idSchema });
+
+export const listGrantsRequestSchema = z.object({
+  limit: z.number().int().min(1).max(LIMITS.listPageSize).optional(),
+  cursor: z.string().max(LIMITS.cursorChars).optional(),
+});
+
+/** Request payload per resolver name; the frontend and handlers share these. */
+export const resolverRequests = {
+  listGrants: listGrantsRequestSchema,
+  getGrant: grantIdRequestSchema,
+  saveGrant: saveGrantInputSchema,
+  activateGrant: grantIdRequestSchema,
+  saveObligation: saveObligationInputSchema,
+  linkWork: saveLinkInputSchema,
+  unlinkWork: linkIdRequestSchema,
+  getGrantStatus: grantIdRequestSchema,
+} as const;
+
+/** Rovo action input: one JSON string the model produced, validated by the service. */
+export const saveGrantDraftInputSchema = z.object({
+  grantJson: z.string().min(1).max(LIMITS.maxGrantJsonChars),
+});
+
+export type ListGrantsRequest = z.infer<typeof listGrantsRequestSchema>;
+export type SaveGrantDraftInput = z.infer<typeof saveGrantDraftInputSchema>;

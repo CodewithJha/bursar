@@ -4,6 +4,6 @@ import { ping } from './resolvers';
 
 describe('ping', () => {
   it('returns the success envelope', () => {
-    expect(ping()).toEqual({ ok: true, data: PING_REPLY });
+    expect(ping()).toEqual({ ok: true, data: PING_REPLY, warnings: [] });
   });
 });
