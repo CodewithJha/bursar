@@ -6,6 +6,7 @@ import { httpResponse, noSleep, queuedSender } from '../../testing/fakes/http';
 import {
   JIRA_BLOCKED_ISSUE,
   JIRA_DONE_ISSUE,
+  JIRA_DONE_UNRESOLVED_ISSUE,
   JIRA_UNBLOCKED_ISSUE,
   jiraPage,
 } from '../../testing/fixtures/jira';
@@ -47,9 +48,23 @@ describe('createJiraAdapter', () => {
     ]);
     expect(calls[0]?.[0]).toEqual({
       jql: 'parent = "RLT-1"',
-      fields: ['summary', 'status', 'duedate', 'resolutiondate', 'issuelinks', 'customfield_10016'],
+      fields: [
+        'summary',
+        'status',
+        'duedate',
+        'resolutiondate',
+        'statuscategorychangedate',
+        'issuelinks',
+        'customfield_10016',
+      ],
       maxResults: DEFAULTS.jiraPageSize,
     });
+  });
+
+  it('treats a Done status category without resolution as done, dated by the category change', async () => {
+    const { adapter } = setup(httpResponse(200, jiraPage([JIRA_DONE_UNRESOLVED_ISSUE])));
+    const { issues } = await adapter.searchLinkedIssues(epic, 5);
+    expect(issues[0]).toMatchObject({ isDone: true, resolvedAt: '2026-04-02T10:00:00.000+0000' });
   });
 
   it('follows nextPageToken across pages', async () => {

@@ -33,6 +33,7 @@ const issueSchema = z.object({
       status: categorySchema,
       duedate: z.string().nullish(),
       resolutiondate: z.string().nullish(),
+      statuscategorychangedate: z.string().nullish(),
       issuelinks: z
         .array(
           z.object({
@@ -62,6 +63,8 @@ function toIssue(raw: z.infer<typeof issueSchema>, pointsField: string): JiraIss
       link.inwardIssue !== undefined &&
       !isDone(link.inwardIssue.fields.status),
   );
+  // Workflows may set no resolution, so a Done issue falls back to when its category changed.
+  const doneAt = fields.resolutiondate ?? fields.statuscategorychangedate;
   return {
     key: raw.key,
     summary: fields.summary ?? '',
@@ -69,7 +72,7 @@ function toIssue(raw: z.infer<typeof issueSchema>, pointsField: string): JiraIss
     isBlocked: blocked,
     ...(points.success ? { storyPoints: points.data } : {}),
     ...(fields.duedate ? { dueDate: fields.duedate } : {}),
-    ...(fields.resolutiondate ? { resolvedAt: fields.resolutiondate } : {}),
+    ...(doneAt ? { resolvedAt: doneAt } : {}),
   };
 }
 

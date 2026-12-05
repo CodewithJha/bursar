@@ -15,6 +15,18 @@ export const JIRA_DONE_ISSUE = {
   },
 };
 
+/** Status category Done but the workflow sets no resolution. */
+export const JIRA_DONE_UNRESOLVED_ISSUE = {
+  key: 'RLT-4',
+  fields: {
+    summary: 'Publish term report',
+    status: status('done'),
+    resolutiondate: null,
+    statuscategorychangedate: '2026-04-02T10:00:00.000+0000',
+    issuelinks: [],
+  },
+};
+
 export const JIRA_BLOCKED_ISSUE = {
   key: 'RLT-2',
   fields: {

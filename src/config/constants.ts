@@ -113,6 +113,7 @@ export const JIRA = {
     status: 'status',
     dueDate: 'duedate',
     resolved: 'resolutiondate',
+    categoryChanged: 'statuscategorychangedate',
     links: 'issuelinks',
   },
   doneCategory: 'done',
