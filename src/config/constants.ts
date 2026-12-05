@@ -64,3 +64,5 @@ export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 export const JIRA_MAX_PAGE_SIZE = 100;
 
 export const PROGRESS_MODES = ['count', 'points'] as const;
+
+export const MS_PER_DAY = 86_400_000;
