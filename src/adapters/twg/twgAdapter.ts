@@ -73,6 +73,15 @@ const mappers: Record<keyof typeof TWG_QUERIES, (node: unknown) => RelatedItem |
  * incomplete, and the others still return.
  */
 export function createTwgAdapter({ send, config, logger, sleep }: Deps): GraphPort {
+  // TEMPORARY debug (chore(debug)): remove once the incomplete flag is explained.
+  const debug = (name: string, reason: string, extra: Record<string, unknown>): void => {
+    logger.info('twg.debug', { query: name, reason, ...extra });
+  };
+  const messagesOf = (errors: unknown[] | null | undefined): string[] =>
+    (errors ?? []).map((e) =>
+      e && typeof e === 'object' && 'message' in e ? String(e.message) : 'n/a',
+    );
+
   async function collect(
     name: keyof typeof TWG_QUERIES,
     query: Query,
@@ -91,11 +100,21 @@ export function createTwgAdapter({ send, config, logger, sleep }: Deps): GraphPo
         if ((field === null || field === undefined) && !body.errors?.length)
           return { items, incomplete: false };
         const connection = connectionSchema.safeParse(field);
-        if (!connection.success) return { items, incomplete: true };
+        if (!connection.success) {
+          debug(name, 'connection_parse_failed', {
+            dataKeys: Object.keys(body.data ?? {}),
+            expectedField: query.field,
+            fieldType: field === null ? 'null' : typeof field,
+            zodPaths: connection.error.issues.map((i) => i.path.join('.')),
+            errorMessages: messagesOf(body.errors),
+          });
+          return { items, incomplete: true };
+        }
         items.push(
           ...(connection.data.edges ?? []).flatMap(({ node }) => mappers[name](node) ?? []),
         );
         if (body.errors?.length) {
+          debug(name, 'errors_array', { errorMessages: messagesOf(body.errors) });
           logger.warn(`twg.${name}.errors`, { count: body.errors.length });
           return { items, incomplete: true };
         }
@@ -103,8 +122,10 @@ export function createTwgAdapter({ send, config, logger, sleep }: Deps): GraphPo
         if (!hasNextPage || !endCursor) return { items, incomplete: false };
         after = endCursor;
       }
+      debug(name, 'page_cap_reached', { maxPages: config.twgMaxPages });
       return { items, incomplete: true };
     } catch (error) {
+      debug(name, 'exception', { error: error instanceof Error ? error.message : 'unknown' });
       logger.warn(`twg.${name}.failed`, { error: error instanceof Error ? error.name : 'unknown' });
       return { items, incomplete: true };
     }
