@@ -34,6 +34,9 @@ export const ENV_VARS = {
 /** Version stamped on every stored record; bump with a migration when a record shape changes. */
 export const SCHEMA_VERSION = 1;
 
+/** Lifetime of the migration lock; long enough for one run, short enough to self-heal after a crash. */
+export const MIGRATION_LOCK_TTL_SECONDS = 60;
+
 export const GRANT_STATUSES = ['draft', 'active', 'closed'] as const;
 export const OBLIGATION_KINDS = ['deliverable', 'indicator', 'report', 'restriction'] as const;
 export const LINK_TYPES = ['issue', 'epic', 'jql'] as const;
