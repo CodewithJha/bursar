@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Forge CLI local state (may contain tokens and resolved config)
+.forge/
+
+# Build output
+dist/
+build/
+frontend/dist/
+*.tsbuildinfo
+
+# Tests and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+
+
