@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULTS } from '../config/constants';
 import { AppError } from '../config/errors';
-import { ENTITIES, ERROR_CODES } from '../config/keys';
+import { ENTITIES, ERROR_CODES, INDEXES } from '../config/keys';
 import { REPORT_TEXT } from '../config/messages';
 import {
   fakePublisher,
@@ -193,6 +193,52 @@ describe('reportService.publish', () => {
       fields: ['sourcePageId'],
     });
     expect(bare.publisher.pages).toEqual([]);
+  });
+});
+
+describe('reportrun records', () => {
+  const runs = async (storage: Awaited<ReturnType<typeof setup>>['storage']) =>
+    (
+      await storage.query(ENTITIES.reportRun, {
+        index: INDEXES.reportRunByGrant.name,
+        partition: [IDS.grant],
+        limit: 10,
+      })
+    ).items;
+
+  it('stores a published run with the page link and the counts', async () => {
+    const ctx = await setup();
+    const result = await ctx.service.publish({
+      ...request,
+      narrativeMarkdown: 'We trained 2 coaches [RLT-1] [RLT-2].',
+    });
+    const [stored] = await runs(ctx.storage);
+    expect(result).toEqual({ status: 'published', reportRun: stored });
+    expect(stored?.payload).toEqual({
+      ...period,
+      status: 'published',
+      confluencePageId: '1001',
+      confluenceUrl: 'https://example.atlassian.net/wiki/pages/1001',
+      citationCount: 2,
+      gapsCount: 1,
+    });
+  });
+
+  it('stores nothing when the narrative is rejected', async () => {
+    const ctx = await setup();
+    await ctx.service.publish({ ...request, narrativeMarkdown: 'We trained 2 coaches.' });
+    expect(await runs(ctx.storage)).toEqual([]);
+  });
+
+  it('stores a failed run and rethrows when Confluence refuses the page', async () => {
+    const ctx = await setup();
+    const boom = new AppError(ERROR_CODES.upstreamFailed, 'down');
+    ctx.publisher.createReportPage = () => Promise.reject(boom);
+    await expect(ctx.service.publish(request)).rejects.toBe(boom);
+    const stored = await runs(ctx.storage);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.payload).toMatchObject({ status: 'failed', citationCount: 2 });
+    expect(stored[0]?.payload.confluenceUrl).toBeUndefined();
   });
 });
 

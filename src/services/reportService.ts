@@ -101,31 +101,39 @@ export function createReportService({
         return { status: 'rejected', rejected: check.rejected };
       }
       const stamp = clock.now().toISOString().slice(0, ISO_MINUTE_LENGTH).replace('T', ' ');
-      const page = await publisher.createReportPage({
-        parentPageId,
-        title: REPORT_TEXT.title(grant.payload.title, periodStart, periodEnd, stamp),
-        narrative,
-        pack,
-        incomplete: truncated || unavailableLinks > 0,
-      });
-      logger.info('report.published', { grantId, pageId: page.id });
-      const reportRun: ReportRun = {
-        reportRunId: ids.newId(),
-        grantId,
-        createdAt: clock.now().toISOString(),
-        schemaVersion: SCHEMA_VERSION,
-        payload: {
-          periodStart,
-          periodEnd,
-          status: 'published',
-          confluencePageId: page.id,
-          confluenceUrl: page.url,
-          citationCount: extractCitations(narrative).length,
-          gapsCount: pack.gaps.length,
-        },
+      const record = async (page?: { id: string; url: string }): Promise<ReportRun> => {
+        const reportRun: ReportRun = {
+          reportRunId: ids.newId(),
+          grantId,
+          createdAt: clock.now().toISOString(),
+          schemaVersion: SCHEMA_VERSION,
+          payload: {
+            periodStart,
+            periodEnd,
+            status: page ? 'published' : 'failed',
+            ...(page ? { confluencePageId: page.id, confluenceUrl: page.url } : {}),
+            citationCount: extractCitations(narrative).length,
+            gapsCount: pack.gaps.length,
+          },
+        };
+        await storage.put(ENTITIES.reportRun, reportRun);
+        return reportRun;
       };
-      await storage.put(ENTITIES.reportRun, reportRun);
-      return { status: 'published', reportRun };
+      let page: { id: string; url: string };
+      try {
+        page = await publisher.createReportPage({
+          parentPageId,
+          title: REPORT_TEXT.title(grant.payload.title, periodStart, periodEnd, stamp),
+          narrative,
+          pack,
+          incomplete: truncated || unavailableLinks > 0,
+        });
+      } catch (error) {
+        await record();
+        throw error;
+      }
+      logger.info('report.published', { grantId, pageId: page.id });
+      return { status: 'published', reportRun: await record(page) };
     },
   };
 }
