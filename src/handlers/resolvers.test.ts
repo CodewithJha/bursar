@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULTS } from '../config/constants';
 import { AppError } from '../config/errors';
 import { ERROR_CODES, ENTITIES, PING_REPLY, RESOLVERS } from '../config/keys';
@@ -26,6 +26,7 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
           Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true })),
       }
     : answers;
+  const ready = vi.fn(() => Promise.resolve());
   const services: Services = {
     config: DEFAULTS,
     logger: silentLogger,
@@ -33,8 +34,9 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
     obligations: createObligationService(deps),
     links: createLinkService(deps),
     status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
+    ready,
   };
-  return { storage, handlers: createHandlers(() => services) };
+  return { storage, ready, handlers: createHandlers(() => services) };
 }
 
 const grantInput = {
@@ -104,6 +106,25 @@ describe('resolvers', () => {
       ok: true,
       data: { progress: { total: 1 } },
       warnings: [],
+    });
+  });
+
+  it('waits for migrations before running a resolver, but not for validation errors', async () => {
+    const { handlers, ready } = setup();
+    await call(handlers, RESOLVERS.getGrant, { grantId: 'nope' });
+    expect(ready).not.toHaveBeenCalled();
+    await call(handlers, RESOLVERS.listGrants, {});
+    expect(ready).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns an error envelope when migrations fail', async () => {
+    const { handlers, ready } = setup();
+    ready.mockRejectedValueOnce(
+      new AppError(ERROR_CODES.migrationFailed, 'x', { retryable: true }),
+    );
+    expect(await call(handlers, RESOLVERS.listGrants, {})).toMatchObject({
+      ok: false,
+      error: { code: ERROR_CODES.migrationFailed },
     });
   });
 

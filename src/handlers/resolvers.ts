@@ -34,9 +34,12 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
     name: K,
     run: (services: Services, input: z.infer<Requests[K]>) => Promise<Envelope<unknown>>,
   ): Handler =>
-    guarded((payload) =>
-      run(build(), resolverRequests[name].parse(payload) as z.infer<Requests[K]>),
-    );
+    guarded(async (payload) => {
+      const input = resolverRequests[name].parse(payload) as z.infer<Requests[K]>;
+      const services = build();
+      await services.ready();
+      return run(services, input);
+    });
 
   return {
     [RESOLVERS.ping]: () => Promise.resolve(ping()),

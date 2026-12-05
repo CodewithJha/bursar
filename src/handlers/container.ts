@@ -6,6 +6,8 @@ import { createLogger, type Logger } from '../observability/logger';
 import { createGrantService, type GrantService } from '../services/grantService';
 import { createLinkService, type LinkService } from '../services/linkService';
 import { createObligationService, type ObligationService } from '../services/obligationService';
+import { createMigrationGate } from '../storage/migrations/gate';
+import { MIGRATIONS, runMigrations } from '../storage/migrations';
 import { createStatusService, type StatusService } from '../services/statusService';
 
 export type Services = {
@@ -15,7 +17,11 @@ export type Services = {
   obligations: ObligationService;
   links: LinkService;
   status: StatusService;
+  /** Resolves once stored data is migrated; runs the migrations on the first call per invocation context. */
+  ready: () => Promise<void>;
 };
+
+const migrated = createMigrationGate();
 
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => {
@@ -38,5 +44,7 @@ export function createServices(): Services {
     obligations: createObligationService(deps),
     links: createLinkService(deps),
     status: createStatusService({ storage, jira, clock, config }),
+    ready: () =>
+      migrated(() => runMigrations({ store: storage, clock, logger, migrations: MIGRATIONS })),
   };
 }
