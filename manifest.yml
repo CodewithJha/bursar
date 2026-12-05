@@ -100,9 +100,8 @@ modules:
       function: buildReportPack
       actionVerb: GET
       description: >-
-        Builds the evidence pack for one grant and period: for each deliverable and indicator, the Jira
-        issues completed in the period, the gaps, and allowedKeys, the only issue keys a report may cite.
-        It saves nothing. Every number and key in a report comes from this result.
+        Builds the evidence pack for one grant and period: the Jira issues completed per deliverable and
+        indicator, the gaps, and allowedKeys, the only issue keys a report may cite. It saves nothing.
       inputs:
         grantId:
           title: Grant id
@@ -124,9 +123,9 @@ modules:
       function: publishReport
       actionVerb: CREATE
       description: >-
-        Publishes a cited report to Confluence as a child of the grant's award-letter page. Call it only
-        after the user has seen the narrative and said yes. A narrative with an unknown citation or an
-        uncited claim publishes nothing and returns the offending sentences so they can be fixed.
+        Publishes a cited report to Confluence under the grant's award-letter page. Call it only after the
+        user has seen the narrative and said yes. An unknown citation or uncited claim publishes nothing
+        and returns the offending sentences.
       inputs:
         grantId:
           title: Grant id
