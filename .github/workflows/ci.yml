@@ -58,7 +58,8 @@ jobs:
         if: hashFiles('frontend/package.json') != ''
         run: npm run build:frontend
 
-      # Non-blocking until forge lint is confirmed to run without credentials in CI (needs manifest.yml).
+      # Non-blocking: forge lint fails with "Not logged in" without FORGE_EMAIL and FORGE_API_TOKEN.
+      # Add those secrets (docs/DEPLOYMENT.md), then remove continue-on-error.
       - name: Forge lint
         if: hashFiles('manifest.yml') != ''
         continue-on-error: true
