@@ -164,4 +164,5 @@ export const FIGURE_PATTERN = /\d/;
 export const LINE_PREFIX_PATTERN = /^\s*(?:[-*]|\d+[.)])\s+/;
 /** Markdown heading line; titles are not claims, so they are exempt from the citation check. */
 export const HEADING_LINE_PATTERN = /^\s*#{1,6}\s/;
-export const SENTENCE_BOUNDARY_PATTERN = /(?<=[.!?])\s+/;
+/** Sentence end followed by space, ignored when an odd number of straight double quotes remain (inside a quoted title). */
+export const SENTENCE_BOUNDARY_PATTERN = /(?<=[.!?])\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/;

@@ -52,6 +52,12 @@ describe('validateCitations', () => {
       false,
       [{ reason: 'unknown_citation', unknownKeys: ['RLT-7'] }],
     ],
+    [
+      'a full stop inside a quoted title does not split the sentence',
+      'Finished "3. Phase one" with 4 sessions [RLT-1]. Reached 5 pupils.',
+      false,
+      [{ sentence: 'Reached 5 pupils.', reason: 'missing_citation' }],
+    ],
     ['digits inside the citation do not count as a figure', 'Work finished [RLT-1].', true, []],
     ['decimal figures stay in one sentence', 'Spend was 3.5 percent of budget [RLT-2].', true, []],
     [
