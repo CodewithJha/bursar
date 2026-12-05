@@ -6,5 +6,6 @@ export {
   listGrants,
   getGrantStatus,
   buildReportPack,
+  findRelatedContext,
   publishReport,
 } from './handlers/actions';

@@ -72,6 +72,15 @@ export const copy = {
     unlink: 'Unlink',
     unlinkFor: (value: string) => `Unlink ${value}`,
   },
+  related: {
+    heading: 'Related context',
+    intro: 'Pages, people and Jira work that Teamwork Graph links to this grant.',
+    loadFailed: 'Related context did not load.',
+    incompleteLead: 'Possibly incomplete.',
+    empty: 'Nothing related was found.',
+    open: (title: string) => `Open ${title}`,
+    groups: { page: 'Confluence pages', person: 'People', issue: 'Jira work' },
+  },
   report: {
     heading: 'Report',
     intro:

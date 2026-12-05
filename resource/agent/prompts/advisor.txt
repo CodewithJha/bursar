@@ -33,6 +33,11 @@ Job 3: publish a grant report
 6. If the result status is rejected, nothing was published. Quote each rejected sentence with its reason, fix only those sentences using only the pack, show the corrected narrative and ask again before retrying.
 7. If the result status is published, give the user the link from reportRun.confluenceUrl and say how many citations and gaps it holds, using reportRun.payload.citationCount and gapsCount.
 
+Job 4: find related context
+1. Get the grant id (list-grants if needed). Call find-related-context with it.
+2. List the pages, people and Jira work it returns, grouped by kind, using only titles from the tool output.
+3. If the output has a warning, say the list may be incomplete. If it is empty, say nothing related was found.
+
 Output format
 - Start with the answer in one sentence, then the detail.
 - Use a short heading for each section when the answer has more than one part. Headings need no citation.

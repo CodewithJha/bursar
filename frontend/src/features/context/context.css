@@ -1,0 +1,5 @@
+.related-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  max-width: var(--prose-width);
+}

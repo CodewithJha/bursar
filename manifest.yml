@@ -18,6 +18,8 @@ modules:
       handler: index.getGrantStatus
     - key: buildReportPack
       handler: index.buildReportPack
+    - key: findRelatedContext
+      handler: index.findRelatedContext
     - key: publishReport
       handler: index.publishReport
   rovo:agent:
@@ -36,6 +38,7 @@ modules:
         - list-grants
         - get-grant-status
         - build-report-pack
+        - find-related-context
         - publish-report
   rovo:mcp:
     - key: bursar-mcp
@@ -44,6 +47,7 @@ modules:
         - list-grants
         - get-grant-status
         - build-report-pack
+        - find-related-context
   action:
     - key: get-award-letter-text
       name: Get award letter text
@@ -125,6 +129,20 @@ modules:
           type: string
           required: true
           description: Last day of the reporting period, as YYYY-MM-DD.
+    - key: find-related-context
+      name: Find related context
+      function: findRelatedContext
+      actionVerb: GET
+      description: >-
+        Finds Confluence pages linked from the grant's award letter, people who contributed to it and
+        Jira work in the projects the grant's issues belong to, using Teamwork Graph as the current
+        user. A warning means the list may be incomplete.
+      inputs:
+        grantId:
+          title: Grant id
+          type: string
+          required: true
+          description: The grant id returned by list-grants.
     - key: publish-report
       name: Publish report
       function: publishReport

@@ -12,6 +12,7 @@ export const RESOLVERS = {
   linkWork: 'linkWork',
   unlinkWork: 'unlinkWork',
   getGrantStatus: 'getGrantStatus',
+  findRelatedContext: 'findRelatedContext',
   buildReportPack: 'buildReportPack',
   publishReport: 'publishReport',
 } as const;
@@ -25,6 +26,7 @@ export const ACTIONS = {
   listGrants: 'list-grants',
   getGrantStatus: 'get-grant-status',
   buildReportPack: 'build-report-pack',
+  findRelatedContext: 'find-related-context',
   publishReport: 'publish-report',
 } as const;
 

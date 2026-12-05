@@ -4,11 +4,12 @@ import { AppError } from '../config/errors';
 import { ACTIONS, ENTITIES, ERROR_CODES } from '../config/keys';
 import { LIMITS } from '../config/constants';
 import { WARNINGS } from '../config/messages';
+import { createContextService } from '../services/contextService';
 import { createGrantService } from '../services/grantService';
 import { createLetterService } from '../services/letterService';
 import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
-import type { ConfluencePage, JiraPort } from '../services/ports';
+import type { ConfluencePage, GraphPort, JiraPort } from '../services/ports';
 import { createReportService } from '../services/reportService';
 import { createStatusService } from '../services/statusService';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
@@ -30,6 +31,14 @@ function setup(
   jira: JiraPort = fakeJira({}),
 ) {
   const publisher = fakePublisher();
+  const graph: GraphPort = {
+    findRelated: vi.fn(() =>
+      Promise.resolve({
+        items: [{ id: 'a', kind: 'page' as const, title: 'Budget', url: 'https://x' }],
+        warnings: [WARNINGS.twgIncomplete],
+      }),
+    ),
+  };
   const storage = createMemoryStorage();
   const clock = fixedClock('2026-07-02T00:00:00.000Z');
   const deps = { storage, clock, ids: sequentialIds(), logger: silentLogger };
@@ -41,6 +50,13 @@ function setup(
     links: createLinkService(deps),
     letters: createLetterService({ confluence: { getPageText }, logger: silentLogger }),
     status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
+    context: createContextService({
+      storage,
+      graph,
+      projects: { getProjectId: () => Promise.resolve('10001') },
+      config: DEFAULTS,
+      logger: silentLogger,
+    }),
     reports: createReportService({
       ...deps,
       jira,
@@ -75,6 +91,28 @@ describe('actions', () => {
       warnings: [],
     });
     expect(getPageText).toHaveBeenCalledWith('123');
+  });
+
+  it('finds related context with the invocation cloud id and passes warnings through', async () => {
+    const { actions, storage } = setup();
+    await storage.put(ENTITIES.grant, makeGrant());
+    const result = await actions.findRelatedContext({
+      grantId: IDS.grant,
+      context: { cloudId: 'cloud' },
+    });
+    expect(result).toEqual({
+      ok: true,
+      data: { items: [{ id: 'a', kind: 'page', title: 'Budget', url: 'https://x' }] },
+      warnings: [WARNINGS.twgIncomplete],
+    });
+  });
+
+  it('rejects find-related-context without a cloud id', async () => {
+    const { actions } = setup();
+    expect(await actions.findRelatedContext({ grantId: IDS.grant })).toMatchObject({
+      ok: false,
+      error: { code: ERROR_CODES.validationFailed },
+    });
   });
 
   it('warns when the letter was truncated', async () => {

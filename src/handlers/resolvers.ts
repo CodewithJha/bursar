@@ -2,7 +2,7 @@ import Resolver from '@forge/resolver';
 import type { z } from 'zod';
 import { PING_REPLY, RESOLVERS } from '../config/keys';
 import { WARNINGS } from '../config/messages';
-import { resolverRequests, type Envelope } from '../contracts';
+import { findRelatedRequestSchema, resolverRequests, type Envelope } from '../contracts';
 import { createServices, type Services } from './container';
 import { createEndpoint, guarded, type Handler } from './endpoint';
 import { success } from './envelope';
@@ -69,6 +69,13 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
       const health = await status.getGrantStatus(grantId);
       return success(health, incompleteWarnings(health));
     }),
+    [RESOLVERS.findRelatedContext]: bound(
+      findRelatedRequestSchema,
+      async ({ context }, { grantId, context: { cloudId } }) => {
+        const { warnings, ...related } = await context.findRelated(grantId, cloudId);
+        return success(related, warnings);
+      },
+    ),
     [RESOLVERS.buildReportPack]: endpoint('buildReportPack', async ({ reports }, input) => {
       const result = await reports.buildPack(input);
       return success(result, incompleteWarnings(result));
@@ -81,7 +88,7 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
 
 const resolver = new Resolver();
 for (const [name, handle] of Object.entries(createHandlers(createServices))) {
-  resolver.define(name, ({ payload }) => handle(payload));
+  resolver.define(name, ({ payload, context }) => handle({ ...payload, context }));
 }
 
 export const handler = resolver.getDefinitions();

@@ -154,6 +154,7 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
       [ACTIONS.listGrants]: 'GET',
       [ACTIONS.getGrantStatus]: 'GET',
       [ACTIONS.buildReportPack]: 'GET',
+      [ACTIONS.findRelatedContext]: 'GET',
       [ACTIONS.publishReport]: 'CREATE',
     });
     const save = manifest.modules.action.find((a) => a.key === ACTIONS.saveGrantDraft);

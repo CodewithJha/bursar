@@ -25,6 +25,7 @@ export function createActions(build: () => Services): Record<keyof typeof ACTION
     listGrants: resolvers['listGrants'] as Handler,
     getGrantStatus: resolvers['getGrantStatus'] as Handler,
     buildReportPack: resolvers['buildReportPack'] as Handler,
+    findRelatedContext: resolvers['findRelatedContext'] as Handler,
     publishReport: resolvers['publishReport'] as Handler,
   };
 }
@@ -35,5 +36,6 @@ export const {
   listGrants,
   getGrantStatus,
   buildReportPack,
+  findRelatedContext,
   publishReport,
 } = createActions(createServices);

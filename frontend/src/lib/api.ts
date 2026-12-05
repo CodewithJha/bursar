@@ -8,6 +8,7 @@ import {
   linkSchema,
   obligationSchema,
   publicConfigSchema,
+  relatedContextSchema,
   publishResultSchema,
   reportPackSchema,
   type ErrorEnvelope,
@@ -34,6 +35,7 @@ const responses = {
   linkWork: linkSchema,
   unlinkWork: z.null(),
   getGrantStatus: grantHealthSchema,
+  findRelatedContext: relatedContextSchema,
   buildReportPack: reportPackSchema,
   publishReport: publishResultSchema,
 } as const;

@@ -73,6 +73,11 @@ export type ReportPage = {
   incomplete: boolean;
 };
 
+export type ProjectPort = {
+  /** Numeric id of a Jira project the user can see; undefined when there is none. */
+  getProjectId(projectKey: string): Promise<string | undefined>;
+};
+
 export type ConfluencePort = {
   getPageText(pageId: string): Promise<ConfluencePage>;
 };

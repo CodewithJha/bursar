@@ -9,6 +9,7 @@ import { errorText } from '../../lib/errors';
 import { formatDate, formatMoney, formatPercent } from '../../lib/format';
 import { useLocale } from '../../lib/locale';
 import { useAsync } from '../../lib/useAsync';
+import { RelatedContext } from '../context/RelatedContext';
 import { ReportPanel } from '../report/ReportPanel';
 import { LinkForm } from './LinkForm';
 import { ObligationForm } from './ObligationForm';
@@ -291,6 +292,8 @@ export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): Rea
       </section>
 
       <ReportPanel grant={grant} />
+
+      <RelatedContext grantId={grantId} />
 
       <section className="stack" aria-labelledby={linksId}>
         <h2 id={linksId}>{copy.detail.linksHeading}</h2>

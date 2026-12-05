@@ -12,6 +12,14 @@ export const linkIdRequestSchema = z.object({ linkId: idSchema });
 /** Rovo action input: the Confluence page that holds an award letter. */
 export const awardLetterRequestSchema = z.object({ pageId: pageIdSchema });
 
+/**
+ * What the server needs to find related context: the platform adds `context` to resolver and
+ * action payloads, and its cloudId builds the Teamwork Graph ARIs. The frontend sends only grantId.
+ */
+export const findRelatedRequestSchema = grantIdRequestSchema.extend({
+  context: z.object({ cloudId: z.string().min(1) }),
+});
+
 export const listGrantsRequestSchema = z.object({
   /** Grants are indexed per status; defaults to active. */
   status: grantStatusSchema.optional(),
@@ -31,6 +39,7 @@ export const resolverRequests = {
   linkWork: saveLinkInputSchema,
   unlinkWork: linkIdRequestSchema,
   getGrantStatus: grantIdRequestSchema,
+  findRelatedContext: grantIdRequestSchema,
   buildReportPack: buildReportPackRequestSchema,
   publishReport: publishReportRequestSchema,
 } as const;

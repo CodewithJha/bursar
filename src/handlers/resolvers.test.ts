@@ -50,6 +50,7 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
       publisher: fakePublisher(),
       config: DEFAULTS,
     }),
+    context: { findRelated: vi.fn(() => Promise.resolve({ items: [], warnings: [] })) },
     ready,
   };
   return { storage, ready, handlers: createHandlers(() => services) };

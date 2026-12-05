@@ -3,9 +3,14 @@ import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapte
 import { forgeConfluenceCreate, forgeConfluencePage } from '../adapters/confluence/forgePage';
 import { forgeJiraSearch } from '../adapters/jira/forgeSearch';
 import { createReportPublisher } from '../adapters/confluence/reportPublisher';
+import { forgeJiraProject } from '../adapters/jira/forgeProject';
 import { createJiraAdapter } from '../adapters/jira/jiraAdapter';
+import { createProjectAdapter } from '../adapters/jira/projectAdapter';
 import { createKvsStorage } from '../adapters/storage/kvsStorage';
+import { forgeGraphQuery } from '../adapters/twg/forgeGraph';
+import { createTwgAdapter } from '../adapters/twg/twgAdapter';
 import { createLogger, type Logger } from '../observability/logger';
+import { createContextService, type ContextService } from '../services/contextService';
 import { createGrantService, type GrantService } from '../services/grantService';
 import { createLetterService, type LetterService } from '../services/letterService';
 import { createLinkService, type LinkService } from '../services/linkService';
@@ -24,6 +29,7 @@ export type Services = {
   letters: LetterService;
   status: StatusService;
   reports: ReportService;
+  context: ContextService;
   /** Resolves once stored data is migrated; runs the migrations on the first call per invocation context. */
   ready: () => Promise<void>;
 };
@@ -50,6 +56,8 @@ export function createServices(): Services {
     logger,
     sleep,
   });
+  const graph = createTwgAdapter({ send: forgeGraphQuery, config, logger, sleep });
+  const projects = createProjectAdapter({ send: forgeJiraProject, logger, sleep });
   const deps = { storage, clock, ids, logger };
   return {
     config,
@@ -60,6 +68,7 @@ export function createServices(): Services {
     letters: createLetterService({ confluence, logger }),
     status: createStatusService({ storage, jira, clock, config }),
     reports: createReportService({ ...deps, jira, publisher, config }),
+    context: createContextService({ storage, graph, projects, config, logger }),
     ready: () =>
       migrated(() => runMigrations({ store: storage, clock, logger, migrations: MIGRATIONS })),
   };

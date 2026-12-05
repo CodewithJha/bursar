@@ -4,6 +4,7 @@ export * from './grant';
 export * from './link';
 export * from './obligation';
 export * from './publicConfig';
+export * from './related';
 export * from './report';
 export * from './reportRun';
 export * from './requests';

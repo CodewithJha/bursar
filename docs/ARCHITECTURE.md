@@ -155,11 +155,11 @@ UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads oblig
 
 ### 4. MCP and agent tools
 
-`rovo:mcp` lists four `GET` actions. The same handlers serve the agent and external clients; invoking user permissions apply. `app.rovo` metadata (tag `bursar`) is defined.
+`rovo:mcp` (`bursar-mcp`) lists four `GET` actions: `list-grants`, `get-grant-status`, `build-report-pack`, `find-related-context`. The same handlers serve the agent and external clients; invoking user permissions apply. `app.rovo` metadata (tag `bursar`) is defined.
 
 ### 5. Related context (Teamwork Graph)
 
-`contextService.findRelated(grantId)` uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete"). Exact query fields are confirmed by introspection in Phase 7; do not rely on the catalogue in this doc.
+`contextService.findRelated(grantId, cloudId)` (resolver and action `findRelatedContext`; `cloudId` comes from the platform `context` in the payload) uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete"). Exact query fields are confirmed by introspection in Phase 7; do not rely on the catalogue in this doc.
 
 #### Teamwork Graph queries (Phase 7 spike)
 
