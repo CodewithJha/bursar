@@ -37,6 +37,13 @@ modules:
         - get-grant-status
         - build-report-pack
         - publish-report
+  rovo:mcp:
+    - key: bursar-mcp
+      name: Bursar
+      tools:
+        - list-grants
+        - get-grant-status
+        - build-report-pack
   action:
     - key: get-award-letter-text
       name: Get award letter text

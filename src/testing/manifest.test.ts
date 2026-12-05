@@ -21,6 +21,9 @@ const manifestSchema = z.object({
         actions: z.array(z.string()),
       }),
     ),
+    'rovo:mcp': z.array(
+      z.object({ key: z.string(), name: z.string().max(30), tools: z.array(z.string()) }),
+    ),
     action: z.array(
       z.object({
         key: z.string(),
@@ -156,6 +159,14 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
     expect(Object.keys(publish?.inputs ?? {}).sort()).toEqual(
       ['grantId', 'narrativeMarkdown', 'periodEnd', 'periodStart'].sort(),
     );
+  });
+
+  it('exposes only declared GET actions as MCP tools', () => {
+    const [mcp, ...rest] = manifest.modules['rovo:mcp'];
+    expect(rest).toEqual([]);
+    const verbs = new Map(manifest.modules.action.map((a) => [a.key, a.actionVerb]));
+    expect(mcp?.tools.length).toBeGreaterThan(0);
+    for (const tool of mcp?.tools ?? []) expect(verbs.get(tool)).toBe('GET');
   });
 
   it('points every function handler at an export of src/index.ts', async () => {
