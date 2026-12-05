@@ -116,14 +116,12 @@ Continuous delivery uses the variables the Forge CLI reads automatically (from t
 | `FORGE_EMAIL` | Atlassian account email of the app owner |
 | `FORGE_API_TOKEN` | Scoped API token (mark as secret; rotate if leaked) |
 
-Use two GitHub Environments: `staging` (auto on merge to `main`) and `production` (required reviewer, i.e. you). Reference deploy job (add in Phase 9 once the app is registered; keep `FORGE_*` out of logs):
+The deploy workflow (`.github/workflows/deploy.yml`) runs only on `workflow_dispatch`; add a `push` trigger deliberately once staging is verified. It uses two GitHub Environments: `staging` and `production` (required reviewer, i.e. you), plus the repository variable `FORGE_SITE`. Reference (keep `FORGE_*` out of logs):
 
 ```yaml
 name: Deploy
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
