@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIMITS, LINK_TYPES } from '../config/constants';
-import { idSchema, schemaVersionSchema, titleSchema } from './common';
+import { idSchema, isoTimestampSchema, schemaVersionSchema, titleSchema } from './common';
 
 export const linkTypeSchema = z.enum(LINK_TYPES);
 
@@ -20,6 +20,7 @@ export const linkSchema = z.object({
   linkId: idSchema,
   grantId: idSchema,
   obligationId: idSchema,
+  createdAt: isoTimestampSchema,
   schemaVersion: schemaVersionSchema,
   payload: linkPayloadSchema,
 });

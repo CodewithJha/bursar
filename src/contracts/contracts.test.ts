@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NO_REPORT_DUE } from '../config/constants';
 import { ERROR_CODES } from '../config/keys';
 import {
   envelopeSchema,
@@ -50,12 +51,14 @@ describe('grant contracts', () => {
     const record = {
       grantId: id,
       status: 'draft',
+      nextReportDue: NO_REPORT_DUE,
       schemaVersion: 1,
       payload: { ...grantInput, createdAt: stamp, updatedAt: stamp },
     };
     expect(grantSchema.safeParse(record).success).toBe(true);
     expect(grantSchema.safeParse({ ...record, status: 'open' }).success).toBe(false);
     expect(grantSchema.safeParse({ ...record, schemaVersion: 0 }).success).toBe(false);
+    expect(grantSchema.safeParse({ ...record, nextReportDue: undefined }).success).toBe(false);
   });
 });
 
@@ -71,6 +74,7 @@ describe('obligation and link contracts', () => {
         grantId: id,
         kind: 'report',
         dueDate: '2026-06-30',
+        createdAt: stamp,
         schemaVersion: 1,
         payload: { title: 'Interim report' },
       }).success,
@@ -89,6 +93,7 @@ describe('obligation and link contracts', () => {
         linkId: id,
         grantId: id,
         obligationId: other,
+        createdAt: stamp,
         schemaVersion: 1,
         payload: { type: 'issue', value: 'RLT-1' },
       }).success,

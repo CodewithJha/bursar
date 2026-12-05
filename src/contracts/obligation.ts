@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { OBLIGATION_KINDS } from '../config/constants';
-import { idSchema, isoDateSchema, schemaVersionSchema, textSchema, titleSchema } from './common';
+import {
+  idSchema,
+  isoDateSchema,
+  isoTimestampSchema,
+  schemaVersionSchema,
+  textSchema,
+  titleSchema,
+} from './common';
 
 export const obligationKindSchema = z.enum(OBLIGATION_KINDS);
 
@@ -26,6 +33,7 @@ export const obligationSchema = z.object({
   grantId: idSchema,
   kind: obligationKindSchema,
   dueDate: isoDateSchema.optional(),
+  createdAt: isoTimestampSchema,
   schemaVersion: schemaVersionSchema,
   payload: obligationPayloadSchema,
 });

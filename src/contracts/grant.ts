@@ -35,8 +35,8 @@ export const saveGrantInputSchema = grantFields
 export const grantSchema = z.object({
   grantId: idSchema,
   status: grantStatusSchema,
-  /** Mirrors the earliest open report obligation; backs the by-status-due index. */
-  nextReportDue: isoDateSchema.optional(),
+  /** Mirrors the earliest open report obligation (NO_REPORT_DUE if none); backs the by-status-due index. */
+  nextReportDue: isoDateSchema,
   schemaVersion: schemaVersionSchema,
   payload: grantFields
     .extend({ createdAt: isoTimestampSchema, updatedAt: isoTimestampSchema })

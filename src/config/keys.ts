@@ -12,7 +12,38 @@ export const ENTITIES = {
 } as const;
 
 /** Plain key-value keys (not entities). */
-export const STORAGE_KEYS = { schemaMeta: 'meta:schema' } as const;
+export const STORAGE_KEYS = {
+  schemaMeta: 'meta:schema',
+  migrationLock: 'meta:migration-lock',
+} as const;
+
+/** Declared indexes; must equal `app.storage.entities[].indexes` in manifest.yml. */
+export const INDEXES = {
+  grantByStatusDue: {
+    entity: ENTITIES.grant,
+    name: 'by-status-due',
+    partition: ['status'],
+    range: ['nextReportDue'],
+  },
+  obligationByGrant: {
+    entity: ENTITIES.obligation,
+    name: 'by-grant',
+    partition: ['grantId'],
+    range: ['createdAt'],
+  },
+  linkByObligation: {
+    entity: ENTITIES.link,
+    name: 'by-obligation',
+    partition: ['obligationId'],
+    range: ['createdAt'],
+  },
+  reportRunByGrant: {
+    entity: ENTITIES.reportRun,
+    name: 'by-grant',
+    partition: ['grantId'],
+    range: ['createdAt'],
+  },
+} as const;
 
 export const ERROR_CODES = {
   validationFailed: 'VALIDATION_FAILED',

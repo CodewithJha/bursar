@@ -51,6 +51,9 @@ export const LIMITS = {
   cursorChars: 500,
 } as const;
 
+/** Stored in nextReportDue when a grant has no report scheduled: index range attributes must always be present, and this sorts last. */
+export const NO_REPORT_DUE = '9999-12-31';
+
 /** ISO 4217 alphabetic code. */
 export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
