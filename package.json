@@ -16,8 +16,7 @@
     "test": "vitest run && npm test --prefix frontend",
     "test:coverage": "vitest run --coverage && npm test --prefix frontend",
     "forge:lint": "[ ! -f manifest.yml ] || forge lint",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build:frontend",
-    "check:full": "npm run check && npm run forge:lint",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build:frontend && npm run forge:lint",
     "build:frontend": "npm run build --prefix frontend"
   },
   "devDependencies": {

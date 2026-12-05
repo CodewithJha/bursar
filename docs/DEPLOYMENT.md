@@ -78,7 +78,7 @@ feature branch -> PR (CI: format, lint, typecheck, test, build, forge lint)
 Commands:
 
 ```bash
-npm run check:full                              # must pass first (includes forge lint; needs login)
+npm run check                                   # must pass first (includes forge lint; needs login)
 forge deploy -e staging --non-interactive
 forge install --upgrade --site <site>.atlassian.net --product jira --environment staging --non-interactive
 # smoke test (checklist below), then:
@@ -104,9 +104,7 @@ Notes:
 
 ## CI/CD with GitHub Actions
 
-`forge lint` needs Atlassian credentials (without them it fails with `Not logged in. Run forge login, or set the FORGE_EMAIL and FORGE_API_TOKEN environment variables`), and in non-interactive shells it also needs `forge settings set usage-analytics <true|false>`. CI has no credentials yet, so its `forge lint` step stays non-blocking; add the `FORGE_*` secrets below, then remove `continue-on-error`.
-
-**Human step after `forge login`:** run `npm run check:full` once. If it passes, move `npm run forge:lint` into the `check` script in `package.json` (and drop `check:full`), so every commit gate includes it again. Until then `npm run check` deliberately skips `forge lint`; it is never faked.
+`forge lint` needs Atlassian credentials (without them it fails with `Not logged in. Run forge login, or set the FORGE_EMAIL and FORGE_API_TOKEN environment variables`), and in non-interactive shells it also needs `forge settings set usage-analytics <true|false>`. CI's blocking `forge lint` step reads the `FORGE_EMAIL` and `FORGE_API_TOKEN` secrets below and sets `FORGE_DISABLE_ANALYTICS=1`. `npm run check` includes `forge lint`, so locally you need `forge login` or the same variables.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request: install, format check, lint, typecheck, tests, frontend build, `forge lint`. Steps are guarded so the workflow is green before code exists. Action versions verified 2026-12-05: `actions/checkout@v7`, `actions/setup-node@v7`.
 
