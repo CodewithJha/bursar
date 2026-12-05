@@ -16,7 +16,7 @@ These rules apply to every change, by humans and coding agents. They exist so th
 - Layer order: `handlers -> services -> domain`; `services -> ports`; `adapters` implement ports. The full rule table is in ARCHITECTURE.md and is enforced by ESLint `no-restricted-imports` overrides.
 - One responsibility per module. A file exports one primary thing and has one reason to change. Soft limits: 200 lines per file, 40 lines per function, 4 parameters (use an options object beyond that), cyclomatic complexity 10. Exceeding a limit needs a reason in the PR.
 - `domain` is pure: no I/O, no `Date.now()`, no `Math.random()`, no environment access. Time and ids are injected (`ClockPort`, `IdPort`).
-- Only `src/adapters/**` imports `@forge/api`, `@forge/kvs` or `@forge/resolver`. Handlers are thin: parse input, call one service, wrap the result.
+- Only `src/adapters/**` imports `@forge/api`; only `src/adapters/storage` imports `@forge/kvs`; only `src/handlers` imports `@forge/resolver`. Handlers are thin: parse input, call one service, wrap the result.
 - Shared types between backend and frontend live only in `src/contracts` (zod schema plus inferred type). The frontend imports nothing else from `src`.
 - Dependency injection by constructor or function argument. No module-level singletons holding state. The composition root is `src/handlers/container.ts`.
 - Add a dependency only if the existing stack cannot solve the problem and the package is free, maintained and compatible with Node 24 and the Forge runtime. Record it in TECH_STACK.md in the same change.
