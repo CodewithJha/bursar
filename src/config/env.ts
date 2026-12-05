@@ -20,6 +20,7 @@ const schema = z.object({
     .max(JIRA_MAX_PAGE_SIZE)
     .default(DEFAULTS.jiraPageSize),
   jiraMaxPages: z.coerce.number().int().min(1).default(DEFAULTS.jiraMaxPages),
+  jiraStoryPointsField: z.string().min(1).default(DEFAULTS.jiraStoryPointsField),
   maxLetterChars: z.coerce.number().int().min(1).default(DEFAULTS.maxLetterChars),
   featureTwg: flag(DEFAULTS.featureTwg),
   featureScheduler: flag(DEFAULTS.featureScheduler),

@@ -11,6 +11,8 @@ export const DEFAULTS = {
   jiraPageSize: 100,
   /** Jira pages fetched per status call; hitting it sets truncated. */
   jiraMaxPages: 5,
+  /** Jira custom field holding story points; it differs per site ("Story point estimate"). */
+  jiraStoryPointsField: 'customfield_10016',
   /** Characters of award-letter text returned to the agent. */
   maxLetterChars: 60_000,
   featureTwg: true,
@@ -25,6 +27,7 @@ export const ENV_VARS = {
   reportLeadDays: 'BURSAR_REPORT_LEAD_DAYS',
   jiraPageSize: 'BURSAR_JIRA_PAGE_SIZE',
   jiraMaxPages: 'BURSAR_JIRA_MAX_PAGES',
+  jiraStoryPointsField: 'BURSAR_JIRA_STORY_POINTS_FIELD',
   maxLetterChars: 'BURSAR_MAX_LETTER_CHARS',
   featureTwg: 'BURSAR_FEATURE_TWG',
   featureScheduler: 'BURSAR_FEATURE_SCHEDULER',
@@ -62,6 +65,35 @@ export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
 /** Upper bound the Jira search API accepts for maxResults. */
 export const JIRA_MAX_PAGE_SIZE = 100;
+
+/** Issue key such as RLT-12, as accepted for issue and epic links. */
+export const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9]*-\d+$/;
+
+export const HTTP_STATUS = {
+  forbidden: 403,
+  notFound: 404,
+  tooManyRequests: 429,
+  serverError: 500,
+} as const;
+
+export const MS_PER_SECOND = 1000;
+
+/** Retries for Jira and Confluence calls on 429 and 5xx; Retry-After wins over the backoff. */
+export const RETRY = { maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 10_000 } as const;
+
+/** Jira field ids and values the adapter reads. */
+export const JIRA = {
+  fields: {
+    summary: 'summary',
+    status: 'status',
+    dueDate: 'duedate',
+    resolved: 'resolutiondate',
+    links: 'issuelinks',
+  },
+  doneCategory: 'done',
+  /** Inward description of the issue link type that marks work as blocked. */
+  blockedByInward: 'is blocked by',
+} as const;
 
 export const PROGRESS_MODES = ['count', 'points'] as const;
 

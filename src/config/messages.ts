@@ -7,6 +7,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ERROR_CODES.configInvalid]:
     'The app configuration is invalid. Ask an administrator to check it.',
   [ERROR_CODES.storageFailed]: 'Bursar could not read or write its data. Try again.',
+  [ERROR_CODES.upstreamFailed]: 'Jira or Confluence did not respond as expected. Try again.',
   [ERROR_CODES.migrationFailed]: 'Bursar could not update its stored data. Try again later.',
   [ERROR_CODES.internal]: 'Something went wrong. Try again.',
 };

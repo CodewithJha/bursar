@@ -51,11 +51,11 @@ export type JiraIssue = {
   resolvedAt?: string;
 };
 
-export type JiraSearchResult = { issues: JiraIssue[]; truncated: boolean };
+export type JiraSearchResult = { issues: JiraIssue[]; truncated: boolean; pages: number };
 
 export type JiraPort = {
   /** Issues behind one link (issue key, epic or JQL), bounded and paginated by the adapter. */
-  searchLinkedIssues(link: Link['payload']): Promise<JiraSearchResult>;
+  searchLinkedIssues(link: Link['payload'], maxPages: number): Promise<JiraSearchResult>;
 };
 
 export type ConfluencePage = { title: string; text: string; truncated: boolean };

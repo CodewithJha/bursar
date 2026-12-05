@@ -50,6 +50,7 @@ export const ERROR_CODES = {
   notFound: 'NOT_FOUND',
   configInvalid: 'CONFIG_INVALID',
   storageFailed: 'STORAGE_FAILED',
+  upstreamFailed: 'UPSTREAM_FAILED',
   migrationFailed: 'MIGRATION_FAILED',
   internal: 'INTERNAL',
 } as const;

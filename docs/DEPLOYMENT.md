@@ -47,6 +47,7 @@ All tunables are optional. Defaults live in `src/config/constants.ts`; the table
 | `BURSAR_REPORT_LEAD_DAYS` | `14` | Days before a report due date when a positive gap flags risk |
 | `BURSAR_JIRA_PAGE_SIZE` | `100` | `maxResults` for JQL search requests |
 | `BURSAR_JIRA_MAX_PAGES` | `5` | Page cap per status call; sets `truncated` when hit |
+| `BURSAR_JIRA_STORY_POINTS_FIELD` | `customfield_10016` | Jira field id that holds story points (differs per site) |
 | `BURSAR_MAX_LETTER_CHARS` | `60000` | Max award-letter text returned to the agent |
 | `BURSAR_FEATURE_TWG` | `true` | Enable Teamwork Graph reads |
 | `BURSAR_FEATURE_SCHEDULER` | `false` | Enable the stretch scheduled health check |
