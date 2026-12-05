@@ -1,45 +1,29 @@
 import Resolver from '@forge/resolver';
 import type { z } from 'zod';
-import { DEFAULTS } from '../config/constants';
 import { PING_REPLY, RESOLVERS } from '../config/keys';
 import { WARNINGS } from '../config/messages';
 import { resolverRequests, type Envelope } from '../contracts';
-import { createLogger } from '../observability/logger';
 import { createServices, type Services } from './container';
-import { failure, success } from './envelope';
+import { createEndpoint, guarded, type Handler } from './endpoint';
+import { success } from './envelope';
 
 type Requests = typeof resolverRequests;
-type Handler = (payload: unknown) => Promise<Envelope<unknown>>;
 
 /** Liveness check for the frontend; returns the standard success envelope. */
 export function ping(): Envelope<string> {
   return { ok: true, data: PING_REPLY, warnings: [] };
 }
 
-// Used only when an error escapes before a request-scoped logger exists.
-const fallbackLogger = createLogger(DEFAULTS.logLevel, 'handler');
-
 /** Wires each resolver: parse the payload, call one service, wrap the result in the envelope. */
 export function createHandlers(build: () => Services): Record<string, Handler> {
-  const guarded =
-    (run: Handler): Handler =>
-    async (payload) => {
-      try {
-        return await run(payload);
-      } catch (error) {
-        return failure(error, fallbackLogger);
-      }
-    };
+  const bound = createEndpoint(build);
   const endpoint = <K extends keyof Requests>(
     name: K,
     run: (services: Services, input: z.infer<Requests[K]>) => Promise<Envelope<unknown>>,
   ): Handler =>
-    guarded(async (payload) => {
-      const input = resolverRequests[name].parse(payload) as z.infer<Requests[K]>;
-      const services = build();
-      await services.ready();
-      return run(services, input);
-    });
+    bound(resolverRequests[name] as z.ZodType, (services, input) =>
+      run(services, input as z.infer<Requests[K]>),
+    );
 
   return {
     [RESOLVERS.ping]: () => Promise.resolve(ping()),

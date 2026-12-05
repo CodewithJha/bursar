@@ -3,12 +3,22 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { ENTITIES, INDEXES } from '../config/keys';
+import { ACTIONS, ENTITIES, INDEXES } from '../config/keys';
 import { grantSchema, linkSchema, obligationSchema, reportRunSchema } from '../contracts';
 
 const manifestSchema = z.object({
   permissions: z.object({ scopes: z.array(z.string()) }),
-  modules: z.object({ function: z.array(z.object({ key: z.string(), handler: z.string() })) }),
+  modules: z.object({
+    function: z.array(z.object({ key: z.string(), handler: z.string() })),
+    action: z.array(
+      z.object({
+        key: z.string(),
+        function: z.string(),
+        actionVerb: z.string(),
+        inputs: z.record(z.string(), z.object({ type: z.string(), required: z.boolean() })),
+      }),
+    ),
+  }),
   app: z.object({
     storage: z.object({
       entities: z.array(
@@ -84,6 +94,28 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
       'storage:app',
     ]);
     expect(manifest.permissions).not.toHaveProperty('external');
+  });
+
+  it('declares exactly the actions in ACTIONS, each backed by a function of the same name', () => {
+    const { action, function: functions } = manifest.modules;
+    expect(action.map((item) => item.key).sort()).toEqual(Object.values(ACTIONS).sort());
+    for (const [name, key] of Object.entries(ACTIONS)) {
+      const declared = action.find((item) => item.key === key);
+      expect(declared?.function).toBe(name);
+      expect(functions.some((fn) => fn.key === name && fn.handler === `index.${name}`)).toBe(true);
+    }
+  });
+
+  it('marks only save-grant-draft as a write, with the single grantJson input', () => {
+    const verbs = Object.fromEntries(manifest.modules.action.map((a) => [a.key, a.actionVerb]));
+    expect(verbs).toEqual({
+      [ACTIONS.getAwardLetterText]: 'GET',
+      [ACTIONS.saveGrantDraft]: 'CREATE',
+      [ACTIONS.listGrants]: 'GET',
+      [ACTIONS.getGrantStatus]: 'GET',
+    });
+    const save = manifest.modules.action.find((a) => a.key === ACTIONS.saveGrantDraft);
+    expect(save?.inputs).toEqual({ grantJson: { type: 'string', required: true } });
   });
 
   it('points every function handler at an export of src/index.ts', async () => {

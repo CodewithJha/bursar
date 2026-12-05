@@ -14,6 +14,14 @@ export const RESOLVERS = {
 
 export const PING_REPLY = 'pong';
 
+/** Rovo action keys, by the name of their exported handler; must equal `modules.action[].key` in manifest.yml. */
+export const ACTIONS = {
+  getAwardLetterText: 'get-award-letter-text',
+  saveGrantDraft: 'save-grant-draft',
+  listGrants: 'list-grants',
+  getGrantStatus: 'get-grant-status',
+} as const;
+
 /** Custom Entity Store entity names; must equal `app.storage.entities[].name` in manifest.yml. */
 export const ENTITIES = {
   grant: 'grant',

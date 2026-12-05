@@ -8,6 +8,72 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+    - key: getAwardLetterText
+      handler: index.getAwardLetterText
+    - key: saveGrantDraft
+      handler: index.saveGrantDraft
+    - key: listGrants
+      handler: index.listGrants
+    - key: getGrantStatus
+      handler: index.getGrantStatus
+  action:
+    - key: get-award-letter-text
+      name: Get award letter text
+      function: getAwardLetterText
+      actionVerb: GET
+      description: >-
+        Reads one Confluence page that holds a grant award letter and returns its title and plain text,
+        with a warning if the text was cut at the size limit. Use it first when the user wants to turn
+        an award letter into a grant draft. It saves nothing.
+      inputs:
+        pageId:
+          title: Confluence page id
+          type: string
+          required: true
+          description: The numeric id of the Confluence page that contains the award letter.
+    - key: save-grant-draft
+      name: Save grant draft
+      function: saveGrantDraft
+      actionVerb: CREATE
+      description: >-
+        Validates and saves a new grant as a draft. Call it only after the user has seen a preview and
+        said yes. Invalid input saves nothing and returns the field paths that failed so the input can be
+        corrected and sent again.
+      inputs:
+        grantJson:
+          title: Grant JSON
+          type: string
+          required: true
+          description: >-
+            One JSON object as a string with funder, title, amountMinor (whole number in minor units,
+            for example pence), currency (three-letter code), periodStart and periodEnd (YYYY-MM-DD),
+            and optionally sourcePageId.
+    - key: list-grants
+      name: List grants
+      function: listGrants
+      actionVerb: GET
+      description: >-
+        Lists the grants stored in Bursar with their status and last saved health. Use it to find a
+        grant id or to see which grants exist.
+      inputs:
+        status:
+          title: Grant status
+          type: string
+          required: false
+          description: One of draft, active or closed. Defaults to active.
+    - key: get-grant-status
+      name: Get grant status
+      function: getGrantStatus
+      actionVerb: GET
+      description: >-
+        Computes the current health and progress of one grant and each of its obligations from the linked
+        Jira work. Every number comes from this result.
+      inputs:
+        grantId:
+          title: Grant id
+          type: string
+          required: true
+          description: The grant id returned by list-grants.
 resources:
   - key: frontend
     path: frontend/dist

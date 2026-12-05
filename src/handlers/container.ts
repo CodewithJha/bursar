@@ -1,9 +1,12 @@
 import { loadConfig, type Config } from '../config/env';
+import { createConfluenceAdapter } from '../adapters/confluence/confluenceAdapter';
+import { forgeConfluencePage } from '../adapters/confluence/forgePage';
 import { forgeJiraSearch } from '../adapters/jira/forgeSearch';
 import { createJiraAdapter } from '../adapters/jira/jiraAdapter';
 import { createKvsStorage } from '../adapters/storage/kvsStorage';
 import { createLogger, type Logger } from '../observability/logger';
 import { createGrantService, type GrantService } from '../services/grantService';
+import { createLetterService, type LetterService } from '../services/letterService';
 import { createLinkService, type LinkService } from '../services/linkService';
 import { createObligationService, type ObligationService } from '../services/obligationService';
 import { createMigrationGate } from '../storage/migrations/gate';
@@ -16,6 +19,7 @@ export type Services = {
   grants: GrantService;
   obligations: ObligationService;
   links: LinkService;
+  letters: LetterService;
   status: StatusService;
   /** Resolves once stored data is migrated; runs the migrations on the first call per invocation context. */
   ready: () => Promise<void>;
@@ -36,6 +40,7 @@ export function createServices(): Services {
   const logger = createLogger(config.logLevel, ids.newId());
   const storage = createKvsStorage(logger);
   const jira = createJiraAdapter({ send: forgeJiraSearch, config, logger, sleep });
+  const confluence = createConfluenceAdapter({ send: forgeConfluencePage, config, logger, sleep });
   const deps = { storage, clock, ids, logger };
   return {
     config,
@@ -43,6 +48,7 @@ export function createServices(): Services {
     grants: createGrantService(deps),
     obligations: createObligationService(deps),
     links: createLinkService(deps),
+    letters: createLetterService({ confluence, logger }),
     status: createStatusService({ storage, jira, clock, config }),
     ready: () =>
       migrated(() => runMigrations({ store: storage, clock, logger, migrations: MIGRATIONS })),

@@ -5,6 +5,7 @@ import { ERROR_CODES, ENTITIES, PING_REPLY, RESOLVERS } from '../config/keys';
 import { WARNINGS } from '../config/messages';
 import { resolverRequests } from '../contracts';
 import { createGrantService } from '../services/grantService';
+import { createLetterService } from '../services/letterService';
 import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
 import type { JiraPort } from '../services/ports';
@@ -33,6 +34,7 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
     grants: createGrantService(deps),
     obligations: createObligationService(deps),
     links: createLinkService(deps),
+    letters: createLetterService({ confluence: { getPageText: vi.fn() }, logger: silentLogger }),
     status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
     ready,
   };
