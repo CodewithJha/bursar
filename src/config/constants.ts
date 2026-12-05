@@ -126,6 +126,16 @@ export const HEX_RADIX = 16;
 export const DECIMAL_RADIX = 10;
 export const MAX_CODE_POINT = 0x10ffff;
 
+/** Confluence v2 page-create values. */
+export const CONFLUENCE_PAGE = { status: 'current', representation: 'storage' } as const;
+
+/** Narrative `#` headings render below the page's own h2 sections; HTML stops at h6. */
+export const NARRATIVE_HEADING_OFFSET = 2;
+export const MAX_HEADING_LEVEL = 6;
+export const MARKDOWN_HEADING_PATTERN = /^\s*(#{1,6})\s+(.*)$/;
+/** Characters XML 1.0 forbids; Confluence rejects a body that contains them. */
+export const XML_FORBIDDEN_CHARS = /(?![\t\n\r])\p{Cc}/gu;
+
 export const PROGRESS_MODES = ['count', 'points'] as const;
 
 export const MS_PER_DAY = 86_400_000;

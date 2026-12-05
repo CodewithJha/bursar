@@ -103,6 +103,7 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
       'read:jira-work',
       'read:page:confluence',
       'storage:app',
+      'write:page:confluence',
     ]);
     expect(manifest.permissions).not.toHaveProperty('external');
   });
