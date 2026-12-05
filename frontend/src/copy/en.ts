@@ -138,6 +138,11 @@ export const copy = {
       labelHelp: 'Optional. Shown in place of the reference.',
     },
   },
+  agent: {
+    ask: 'Ask the agent',
+    prompt: 'Help me turn an award letter into a grant draft.',
+    openFailed: 'The agent could not be opened. Try again.',
+  },
   errors: {
     unexpected: 'Something went wrong. Try again.',
     unavailable: 'Bursar could not reach its backend. Reload the page and try again.',

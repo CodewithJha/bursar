@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { copy } from '../copy/en';
+import { AskAgent } from '../features/agent/AskAgent';
 import './shell.css';
 
 type Props = { rail: ReactNode; children: ReactNode };
@@ -10,6 +11,7 @@ export function Shell({ rail, children }: Props): React.JSX.Element {
     <div className="shell">
       <header className="shell-header">
         <span className="brand">{copy.appName}</span>
+        <AskAgent />
       </header>
       <div className="shell-body">
         <nav className="rail" aria-label={copy.shell.railLabel}>
