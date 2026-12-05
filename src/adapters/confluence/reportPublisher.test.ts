@@ -20,10 +20,10 @@ const created = {
 
 function setup(
   read: Parameters<typeof queuedSender>[0],
-  create?: Parameters<typeof queuedSender>[0],
+  ...create: Parameters<typeof queuedSender>
 ) {
   const reads = queuedSender<[string]>(read);
-  const creates = queuedSender<[CreatePageBody]>(...(create ? [create] : []));
+  const creates = queuedSender<[CreatePageBody]>(...create);
   const publisher = createReportPublisher({
     readPage: reads.send,
     createPage: creates.send,
@@ -69,6 +69,27 @@ describe('createReportPublisher', () => {
     });
   });
 
+  it('retries a rate-limited create but never a 5xx, which may have created the page', async () => {
+    const limited = setup(
+      httpResponse(200, { spaceId: '77' }),
+      httpResponse(429),
+      httpResponse(200, created),
+    );
+    await limited.publisher.createReportPage(page);
+    expect(limited.creates).toHaveLength(2);
+
+    const failed = setup(
+      httpResponse(200, { spaceId: '77' }),
+      httpResponse(503),
+      httpResponse(200, created),
+    );
+    await expect(failed.publisher.createReportPage(page)).rejects.toMatchObject({
+      code: ERROR_CODES.upstreamFailed,
+      retryable: false,
+    });
+    expect(failed.creates).toHaveLength(1);
+  });
+
   it.each([
     ['a parent without a space', httpResponse(200, {}), undefined],
     [
@@ -77,7 +98,7 @@ describe('createReportPublisher', () => {
       httpResponse(200, { id: '1' }),
     ],
   ])('rejects %s', async (_name, read, create) => {
-    const { publisher } = setup(read, create);
+    const { publisher } = setup(read, ...(create ? [create] : []));
     await expect(publisher.createReportPage(page)).rejects.toMatchObject({
       code: ERROR_CODES.upstreamFailed,
     });

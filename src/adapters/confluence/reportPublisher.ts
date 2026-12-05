@@ -58,7 +58,12 @@ export function createReportPublisher({
         body: { representation: CONFLUENCE_PAGE.representation, value: buildReportBody(page) },
       };
       const created = createdSchema.safeParse(
-        await (await sendWithRetry(() => createPage(body), retry('confluence.create'))).json(),
+        await (
+          await sendWithRetry(() => createPage(body), {
+            ...retry('confluence.create'),
+            retryServerErrors: false,
+          })
+        ).json(),
       );
       if (!created.success) throw unexpectedReply(created.error);
       logger.info('confluence.page.created', { pageId: created.data.id });
