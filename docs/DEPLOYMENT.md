@@ -26,7 +26,7 @@ Usage in all environments counts toward the free monthly allowance. Sandbox usag
 ## First-time setup
 
 ```bash
-forge register Bursar                       # replaces the placeholder app.id in manifest.yml (all-zero UUID) with the real one; commit the result
+forge register Bursar                       # done Dec 5, 2026: app.id 3f7f60be-2ff5-43aa-84bd-c1262c263249 in Developer Space "Bursar"
 npm ci && npm ci --prefix frontend
 npm run build:frontend                      # the resource path must exist before deploy
 forge deploy                                # development

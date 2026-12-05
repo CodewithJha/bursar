@@ -162,8 +162,7 @@ permissions:
     - read:page:confluence
     - write:page:confluence
 app:
-  # Placeholder: `npm exec forge -- register Bursar` replaces this id (see docs/DEPLOYMENT.md).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/3f7f60be-2ff5-43aa-84bd-c1262c263249
   runtime:
     name: nodejs24.x
     memoryMB: 256
