@@ -126,7 +126,7 @@ Limits (all in `config/constants.ts`): max obligations per grant, max links per 
 | `progress.ts` | `computeProgress(linkedWork, mode)` | `done / total` by count (default) or by story points when every issue has points; `total = 0` returns `unlinked` |
 | `schedule.ts` | `daysToNext(reports, today)`, `elapsedRatio(start, due, today)` | Clamped 0 to 1; no timers, `today` is injected |
 | `health.ts` | `computeHealth(input, thresholds)` | `complete` if progress is 1. `overdue` if today is past due and progress is below 1. `at_risk` if `elapsedRatio - progress > AT_RISK_GAP`, or any linked work is blocked or overdue, or a report is due within `REPORT_LEAD_DAYS` while the gap is positive. `unlinked` if no links. Otherwise `on_track`. Always returns `reasons[]` |
-| `evidence.ts` | `buildEvidencePack(obligations, completedWork, period)` | Per deliverable: completed issues in the period, counts, and `gaps[]` (for example "Indicator 3: 0 completed") |
+| `evidence.ts` | `buildEvidencePack(obligations, completedWork, period)` | Per deliverable: completed issues in the period, counts, and `gaps[]` (for example "Indicator 3: 0 completed"). A deliverable with a target is a gap when fewer **issues** are completed than the target; story-point targets are a later option |
 | `citations.ts` | `extractCitations(text)`, `validateCitations(text, pack)` | Citation token format from config (`[KEY-123]`); rejects unknown keys and sentences with figures but no citation |
 | `restrictions.ts` | `checkRestrictions(...)` | Stretch; rule-based only |
 
