@@ -54,6 +54,9 @@ export const LIMITS = {
   /** Size of the grantJson string an agent may submit. */
   maxGrantJsonChars: 20_000,
   listPageSize: 50,
+  /** Also the largest page the Custom Entity Store returns, so one query lists them all. */
+  maxObligationsPerGrant: 100,
+  maxLinksPerObligation: 20,
   cursorChars: 500,
 } as const;
 
@@ -77,6 +80,9 @@ export const HTTP_STATUS = {
 } as const;
 
 export const MS_PER_SECOND = 1000;
+
+/** Length of the YYYY-MM-DD prefix of an ISO timestamp. */
+export const ISO_DATE_LENGTH = 10;
 
 /** Retries for Jira and Confluence calls on 429 and 5xx; Retry-After wins over the backoff. */
 export const RETRY = { maxAttempts: 3, baseDelayMs: 500, maxDelayMs: 10_000 } as const;

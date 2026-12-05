@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LIMITS } from '../config/constants';
 import { idSchema } from './common';
-import { saveGrantInputSchema } from './grant';
+import { grantStatusSchema, saveGrantInputSchema } from './grant';
 import { saveLinkInputSchema } from './link';
 import { saveObligationInputSchema } from './obligation';
 
@@ -9,6 +9,8 @@ export const grantIdRequestSchema = z.object({ grantId: idSchema });
 export const linkIdRequestSchema = z.object({ linkId: idSchema });
 
 export const listGrantsRequestSchema = z.object({
+  /** Grants are indexed per status; defaults to active. */
+  status: grantStatusSchema.optional(),
   limit: z.number().int().min(1).max(LIMITS.listPageSize).optional(),
   cursor: z.string().max(LIMITS.cursorChars).optional(),
 });

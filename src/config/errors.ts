@@ -1,4 +1,5 @@
 import type { ErrorCode } from './keys';
+import { ERROR_MESSAGES } from './messages';
 
 type AppErrorOptions = {
   retryable?: boolean;
@@ -21,3 +22,7 @@ export class AppError extends Error {
     this.fields = options.fields ?? [];
   }
 }
+
+/** AppError carrying the standard user-safe message for its code. */
+export const userError = (code: ErrorCode, options?: AppErrorOptions): AppError =>
+  new AppError(code, ERROR_MESSAGES[code], options);

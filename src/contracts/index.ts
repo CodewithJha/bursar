@@ -6,3 +6,4 @@ export * from './obligation';
 export * from './reportRun';
 export * from './requests';
 export * from './schemaMeta';
+export * from './status';

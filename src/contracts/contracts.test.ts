@@ -88,6 +88,12 @@ describe('obligation and link contracts', () => {
       false,
     );
     expect(saveLinkInputSchema.safeParse({ ...input, type: 'url' }).success).toBe(false);
+    for (const type of ['issue', 'epic']) {
+      expect(saveLinkInputSchema.safeParse({ ...input, type, value: 'RLT-1' }).success).toBe(true);
+      expect(saveLinkInputSchema.safeParse({ ...input, type, value: 'not a key' }).success).toBe(
+        false,
+      );
+    }
     expect(
       linkSchema.safeParse({
         linkId: id,
