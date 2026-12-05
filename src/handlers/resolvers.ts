@@ -69,7 +69,10 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
     }),
     [RESOLVERS.getGrantStatus]: endpoint('getGrantStatus', async ({ status }, { grantId }) => {
       const health = await status.getGrantStatus(grantId);
-      return success(health, health.truncated ? [WARNINGS.jiraTruncated] : []);
+      return success(health, [
+        ...(health.truncated ? [WARNINGS.jiraTruncated] : []),
+        ...(health.unavailableLinks > 0 ? [WARNINGS.jiraLinkFailed] : []),
+      ]);
     }),
   };
 }

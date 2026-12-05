@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULTS } from '../config/constants';
+import { AppError } from '../config/errors';
 import { ERROR_CODES, ENTITIES, PING_REPLY, RESOLVERS } from '../config/keys';
 import { WARNINGS } from '../config/messages';
 import { resolverRequests } from '../contracts';
 import { createGrantService } from '../services/grantService';
 import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
+import type { JiraPort } from '../services/ports';
 import { createStatusService } from '../services/statusService';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
 import { fakeJira, fixedClock, issue, sequentialIds, silentLogger } from '../testing/fakes/ports';
@@ -13,11 +15,17 @@ import { IDS, makeGrant, makeLink, makeObligation } from '../testing/fixtures/re
 import type { Services } from './container';
 import { createHandlers, handler, ping } from './resolvers';
 
-function setup(jiraPages = 1, truncated = false) {
+function setup(jiraPages = 1, truncated = false, failing = false) {
   const storage = createMemoryStorage();
   const clock = fixedClock('2026-07-02T00:00:00.000Z');
   const deps = { storage, clock, ids: sequentialIds(), logger: silentLogger };
-  const jira = fakeJira({ 'RLT-1': { issues: [issue('RLT-2')], pages: jiraPages, truncated } });
+  const answers = fakeJira({ 'RLT-1': { issues: [issue('RLT-2')], pages: jiraPages, truncated } });
+  const jira: JiraPort = failing
+    ? {
+        searchLinkedIssues: () =>
+          Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true })),
+      }
+    : answers;
   const services: Services = {
     config: DEFAULTS,
     logger: silentLogger,
@@ -118,6 +126,18 @@ describe('resolvers', () => {
       ok: true,
       data: { truncated: true },
       warnings: [WARNINGS.jiraTruncated],
+    });
+  });
+
+  it('warns when a Jira link failed instead of failing the call', async () => {
+    const { handlers, storage } = setup(1, false, true);
+    await storage.put(ENTITIES.grant, makeGrant());
+    await storage.put(ENTITIES.obligation, makeObligation());
+    await storage.put(ENTITIES.link, makeLink());
+    expect(await call(handlers, RESOLVERS.getGrantStatus, { grantId: IDS.grant })).toMatchObject({
+      ok: true,
+      data: { unavailableLinks: 1 },
+      warnings: [WARNINGS.jiraLinkFailed],
     });
   });
 

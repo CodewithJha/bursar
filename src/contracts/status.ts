@@ -41,6 +41,8 @@ export const grantHealthSchema = trackedSchema.extend({
   ),
   /** True when the Jira page cap stopped the search, so the numbers may undercount. */
   truncated: z.boolean(),
+  /** Links whose Jira search failed; their work is left out of the numbers. */
+  unavailableLinks: z.number().int().min(0),
 });
 
 export const grantDetailSchema = z.object({

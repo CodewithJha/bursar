@@ -4,6 +4,8 @@ import { ENTITIES, ERROR_CODES } from '../config/keys';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
 import { fakeJira, fixedClock, issue } from '../testing/fakes/ports';
 import { IDS, makeGrant, makeLink, makeObligation } from '../testing/fixtures/records';
+import { AppError } from '../config/errors';
+import type { JiraPort } from './ports';
 import { createStatusService } from './statusService';
 
 const clock = fixedClock('2026-07-02T00:00:00.000Z');
@@ -121,11 +123,25 @@ describe('statusService', () => {
     expect(status.truncated).toBe(false);
   });
 
-  it('fails with not found for an unknown grant and propagates Jira failures', async () => {
+  it('fails with not found for an unknown grant and propagates unexpected errors', async () => {
     const service = createStatusService({ storage, jira: fakeJira({}), clock, config });
     await expect(service.getGrantStatus(IDS.grant2)).rejects.toMatchObject({
       code: ERROR_CODES.notFound,
     });
     await expect(service.getGrantStatus(IDS.grant)).rejects.toThrow('no answer');
+  });
+
+  it('returns partial status and counts the links Jira could not serve', async () => {
+    const real = fakeJira({ 'RLT-9': { issues: [issue('RLT-3', { isDone: true })] } });
+    const jira: JiraPort = {
+      searchLinkedIssues: (link, pages) =>
+        link.value === 'RLT-1'
+          ? Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true }))
+          : real.searchLinkedIssues(link, pages),
+    };
+    const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
+      IDS.grant,
+    );
+    expect(status).toMatchObject({ unavailableLinks: 1, progress: { done: 1, total: 1 } });
   });
 });

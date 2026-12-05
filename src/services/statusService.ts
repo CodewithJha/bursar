@@ -1,5 +1,7 @@
 import { EVIDENCE_KINDS, ISO_DATE_LENGTH } from '../config/constants';
 import type { Config } from '../config/env';
+import { AppError } from '../config/errors';
+import { ERROR_CODES } from '../config/keys';
 import type { GrantHealth, Link } from '../contracts';
 import { computeHealth } from '../domain/health';
 import { computeProgress } from '../domain/progress';
@@ -37,8 +39,10 @@ type Assessment = Pick<GrantHealth, 'progress' | 'health'>;
 function createWorkLoader(jira: JiraPort, maxPages: number, today: IsoDate) {
   let budget = maxPages;
   let truncated = false;
+  let unavailable = 0;
   return {
     isTruncated: (): boolean => truncated,
+    unavailableCount: (): number => unavailable,
     async load(links: Link[]): Promise<WorkItem[]> {
       const byKey = new Map<string, WorkItem>();
       for (const link of links) {
@@ -46,7 +50,17 @@ function createWorkLoader(jira: JiraPort, maxPages: number, today: IsoDate) {
           truncated = true;
           break;
         }
-        const result = await jira.searchLinkedIssues(link.payload, budget);
+        const result = await jira
+          .searchLinkedIssues(link.payload, budget)
+          .catch((error: unknown) => {
+            if (error instanceof AppError && error.code === ERROR_CODES.upstreamFailed)
+              return undefined;
+            throw error;
+          });
+        if (!result) {
+          unavailable += 1;
+          continue;
+        }
         budget -= result.pages;
         truncated ||= result.truncated;
         for (const issue of result.issues) byKey.set(issue.key, toWorkItem(issue, today));
@@ -97,6 +111,7 @@ export function createStatusService({ storage, jira, clock, config }: Deps): Sta
           ),
         })),
         truncated: loader.isTruncated(),
+        unavailableLinks: loader.unavailableCount(),
       };
     },
   };

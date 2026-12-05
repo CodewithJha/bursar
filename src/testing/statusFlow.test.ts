@@ -87,7 +87,7 @@ describe('grant status over the Jira adapter', () => {
     });
   });
 
-  it('fails with a retryable error when Jira keeps returning 503', async () => {
+  it('returns a partial status when Jira keeps returning 503', async () => {
     const { service } = statusWith(
       { jiraMaxPages: 5 },
       storage,
@@ -95,9 +95,10 @@ describe('grant status over the Jira adapter', () => {
       httpResponse(503),
       httpResponse(503),
     );
-    await expect(service.getGrantStatus(IDS.grant)).rejects.toMatchObject({
-      code: 'UPSTREAM_FAILED',
-      retryable: true,
+    expect(await service.getGrantStatus(IDS.grant)).toMatchObject({
+      unavailableLinks: 1,
+      truncated: false,
+      progress: { unlinked: true },
     });
   });
 });
