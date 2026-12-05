@@ -130,6 +130,19 @@ describe('resolvers', () => {
     });
   });
 
+  it('closes and reopens a grant through the envelope', async () => {
+    const { handlers, storage } = setup();
+    await storage.put(ENTITIES.grant, makeGrant());
+    expect(await call(handlers, RESOLVERS.closeGrant, { grantId: IDS.grant })).toMatchObject({
+      ok: true,
+      data: { status: 'closed' },
+    });
+    expect(await call(handlers, RESOLVERS.reopenGrant, { grantId: IDS.grant })).toMatchObject({
+      ok: true,
+      data: { status: 'active' },
+    });
+  });
+
   it('removes a link', async () => {
     const { handlers, storage } = setup();
     await storage.put(ENTITIES.link, makeLink());

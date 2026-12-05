@@ -43,6 +43,12 @@ export const copy = {
     nextReport: (days: string) => `Next report due in ${days} days.`,
     reportPastDue: (days: string) => `The next report is ${days} days late.`,
     activate: 'Activate grant',
+    close: 'Close grant',
+    closeConfirm: (title: string) =>
+      `Close "${title}"? It moves to the Closed list. You can reopen it later.`,
+    closeConfirmYes: 'Yes, close it',
+    closed: 'Closed',
+    reopen: 'Reopen grant',
     edit: 'Edit grant',
     period: (start: string, end: string) => `${start} to ${end}`,
     note: 'Note:',

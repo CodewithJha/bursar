@@ -44,6 +44,12 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
     [RESOLVERS.activateGrant]: endpoint('activateGrant', async ({ grants }, { grantId }) =>
       success(await grants.activateGrant(grantId)),
     ),
+    [RESOLVERS.closeGrant]: endpoint('closeGrant', async ({ grants }, { grantId }) =>
+      success(await grants.closeGrant(grantId)),
+    ),
+    [RESOLVERS.reopenGrant]: endpoint('reopenGrant', async ({ grants }, { grantId }) =>
+      success(await grants.reopenGrant(grantId)),
+    ),
     [RESOLVERS.saveObligation]: endpoint('saveObligation', async ({ obligations }, input) =>
       success(await obligations.saveObligation(input)),
     ),

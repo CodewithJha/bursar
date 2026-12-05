@@ -24,6 +24,8 @@ export const resolverRequests = {
   getGrant: grantIdRequestSchema,
   saveGrant: saveGrantInputSchema,
   activateGrant: grantIdRequestSchema,
+  closeGrant: grantIdRequestSchema,
+  reopenGrant: grantIdRequestSchema,
   saveObligation: saveObligationInputSchema,
   linkWork: saveLinkInputSchema,
   unlinkWork: linkIdRequestSchema,

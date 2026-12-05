@@ -76,6 +76,39 @@ describe('GrantDetail', () => {
     expect(invoke).toHaveBeenCalledWith('activateGrant', { grantId: IDS.grant });
   });
 
+  it('closes a grant only after confirmation', async () => {
+    mockResolvers({
+      getGrant: () => ok(makeDetail()),
+      getGrantStatus: () => ok(makeHealth()),
+      closeGrant: () => ok(makeGrant({ status: 'closed' })),
+    });
+    const { onChanged } = renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: copy.detail.close }));
+    expect(invoke).not.toHaveBeenCalledWith('closeGrant', expect.anything());
+    await userEvent.click(screen.getByRole('button', { name: copy.form.cancel }));
+    expect(screen.queryByText(copy.detail.closeConfirm('Reading Together 2026'))).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: copy.detail.close }));
+    await userEvent.click(screen.getByRole('button', { name: copy.detail.closeConfirmYes }));
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled();
+    });
+    expect(invoke).toHaveBeenCalledWith('closeGrant', { grantId: IDS.grant });
+  });
+
+  it('offers reopen instead of close for a closed grant', async () => {
+    mockResolvers({
+      getGrant: () => ok({ ...makeDetail(), grant: makeGrant({ status: 'closed' }) }),
+      getGrantStatus: () => ok(makeHealth()),
+      reopenGrant: () => ok(makeGrant()),
+    });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: copy.detail.reopen }));
+    expect(screen.queryByRole('button', { name: copy.detail.close })).toBeNull();
+    await waitFor(() => {
+      expect(invoke).toHaveBeenCalledWith('reopenGrant', { grantId: IDS.grant });
+    });
+  });
+
   it('unlinks work and opens the obligation form', async () => {
     mockResolvers({
       getGrant: () => ok(makeDetail()),

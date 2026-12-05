@@ -26,6 +26,8 @@ const responses = {
   getGrant: grantDetailSchema,
   saveGrant: grantSchema,
   activateGrant: grantSchema,
+  closeGrant: grantSchema,
+  reopenGrant: grantSchema,
   saveObligation: obligationSchema,
   linkWork: linkSchema,
   unlinkWork: z.null(),

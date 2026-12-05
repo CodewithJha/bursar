@@ -20,6 +20,9 @@ export type GrantService = {
   /** Validates a model-produced JSON string and stores a new draft; any grantId in it is ignored. */
   saveGrantDraft(grantJson: string): Promise<Grant>;
   activateGrant(grantId: string): Promise<Grant>;
+  closeGrant(grantId: string): Promise<Grant>;
+  /** Closed grants return to active; a draft was never closed, so it is refused. */
+  reopenGrant(grantId: string): Promise<Grant>;
 };
 
 export function createGrantService({ storage, clock, ids, logger }: Deps): GrantService {
@@ -38,6 +41,26 @@ export function createGrantService({ storage, clock, ids, logger }: Deps): Grant
     await storage.put(ENTITIES.grant, grant);
     logger.info('grant.saved', { grantId: grant.grantId, isNew: !existing });
     return grant;
+  }
+
+  async function moveTo(
+    grantId: string,
+    from: Grant['status'][],
+    to: Grant['status'],
+  ): Promise<Grant> {
+    const grant = await requireGrant(storage, grantId);
+    if (grant.status === to) return grant;
+    if (!from.includes(grant.status)) {
+      throw userError(ERROR_CODES.validationFailed, { fields: ['status'] });
+    }
+    const moved: Grant = {
+      ...grant,
+      status: to,
+      payload: { ...grant.payload, updatedAt: clock.now().toISOString() },
+    };
+    await storage.put(ENTITIES.grant, moved);
+    logger.info('grant.status_changed', { grantId, status: to });
+    return moved;
   }
 
   return {
@@ -75,20 +98,8 @@ export function createGrantService({ storage, clock, ids, logger }: Deps): Grant
       return saveGrant(fields);
     },
 
-    async activateGrant(grantId) {
-      const grant = await requireGrant(storage, grantId);
-      if (grant.status === 'active') return grant;
-      if (grant.status === 'closed') {
-        throw userError(ERROR_CODES.validationFailed, { fields: ['status'] });
-      }
-      const active: Grant = {
-        ...grant,
-        status: 'active',
-        payload: { ...grant.payload, updatedAt: clock.now().toISOString() },
-      };
-      await storage.put(ENTITIES.grant, active);
-      logger.info('grant.activated', { grantId });
-      return active;
-    },
+    activateGrant: (grantId) => moveTo(grantId, ['draft'], 'active'),
+    closeGrant: (grantId) => moveTo(grantId, ['draft', 'active'], 'closed'),
+    reopenGrant: (grantId) => moveTo(grantId, ['closed'], 'active'),
   };
 }

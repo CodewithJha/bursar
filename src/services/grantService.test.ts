@@ -80,6 +80,29 @@ describe('grantService', () => {
     });
   });
 
+  it('closes a draft or active grant, reopens it to active, and moves it between lists', async () => {
+    await ctx.storage.put(ENTITIES.grant, makeGrant());
+    expect((await ctx.grants.closeGrant(IDS.grant)).status).toBe('closed');
+    expect((await ctx.grants.closeGrant(IDS.grant)).status).toBe('closed');
+    expect((await ctx.grants.listGrants({})).items).toEqual([]);
+    expect((await ctx.grants.listGrants({ status: 'closed' })).items).toHaveLength(1);
+    const reopened = await ctx.grants.reopenGrant(IDS.grant);
+    expect(reopened).toMatchObject({ status: 'active' });
+    expect(reopened.payload.updatedAt).toBe('2026-06-15T12:00:00.000Z');
+    expect((await ctx.grants.listGrants({})).items).toHaveLength(1);
+  });
+
+  it('refuses to reopen a draft and reports a missing grant', async () => {
+    await ctx.storage.put(ENTITIES.grant, makeGrant({ status: 'draft' }));
+    await expect(ctx.grants.reopenGrant(IDS.grant)).rejects.toMatchObject({
+      code: ERROR_CODES.validationFailed,
+      fields: ['status'],
+    });
+    await expect(ctx.grants.closeGrant(IDS.grant2)).rejects.toMatchObject({
+      code: ERROR_CODES.notFound,
+    });
+  });
+
   it('lists active grants by default, soonest report first, with a cursor', async () => {
     await ctx.storage.put(ENTITIES.grant, makeGrant({ nextReportDue: '2026-09-01' }));
     await ctx.storage.put(

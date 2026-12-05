@@ -40,6 +40,7 @@ async function load(grantId: string): Promise<{ data: Loaded; warnings: string[]
 export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): React.JSX.Element {
   const [state, reload] = useAsync(() => load(grantId), [grantId, version]);
   const [panel, setPanel] = useState<Panel>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const locale = useLocale();
   const obligationsId = useId();
@@ -111,6 +112,28 @@ export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): Rea
               </button>
             </>
           ) : null}
+          {grant.status === 'closed' ? (
+            <>
+              <span className="helper">{copy.detail.closed}</span>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => void run(() => request('reopenGrant', { grantId }))}
+              >
+                {copy.detail.reopen}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="button button-tertiary"
+              onClick={() => {
+                setConfirmClose(true);
+              }}
+            >
+              {copy.detail.close}
+            </button>
+          )}
           <button
             type="button"
             className="button button-secondary"
@@ -121,6 +144,37 @@ export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): Rea
             {copy.detail.edit}
           </button>
         </div>
+        {confirmClose ? (
+          <Callout
+            tone="warning"
+            lead={copy.detail.note}
+            action={
+              <>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => {
+                    setConfirmClose(false);
+                    void run(() => request('closeGrant', { grantId }));
+                  }}
+                >
+                  {copy.detail.closeConfirmYes}
+                </button>
+                <button
+                  type="button"
+                  className="button button-tertiary"
+                  onClick={() => {
+                    setConfirmClose(false);
+                  }}
+                >
+                  {copy.form.cancel}
+                </button>
+              </>
+            }
+          >
+            {copy.detail.closeConfirm(payload.title)}
+          </Callout>
+        ) : null}
       </header>
 
       {actionError ? (

@@ -6,6 +6,8 @@ export const RESOLVERS = {
   getGrant: 'getGrant',
   saveGrant: 'saveGrant',
   activateGrant: 'activateGrant',
+  closeGrant: 'closeGrant',
+  reopenGrant: 'reopenGrant',
   saveObligation: 'saveObligation',
   linkWork: 'linkWork',
   unlinkWork: 'unlinkWork',
