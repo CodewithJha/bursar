@@ -55,10 +55,29 @@ describe('validateCitations', () => {
     ['digits inside the citation do not count as a figure', 'Work finished [RLT-1].', true, []],
     ['decimal figures stay in one sentence', 'Spend was 3.5 percent of budget [RLT-2].', true, []],
     [
-      'list markers and heading marks are stripped',
-      '## 2026 summary\n1. Trained 12 coaches [RLT-1].\n- Held events [RLT-2].',
+      'heading with a number is exempt',
+      '## 2026 summary\n1. Trained 12 coaches [RLT-1].',
+      true,
+      [],
+    ],
+    ['h1 and h6 headings are exempt', '# Year 2026\n###### Q3 2026', true, []],
+    [
+      'body sentence under a heading is still rejected',
+      '## 2026 summary\nTrained 12 coaches.',
       false,
-      [{ sentence: '2026 summary', reason: 'missing_citation' }],
+      [{ sentence: 'Trained 12 coaches.', reason: 'missing_citation' }],
+    ],
+    [
+      'hash without a space is not a heading',
+      '#2026 summary',
+      false,
+      [{ sentence: '#2026 summary', reason: 'missing_citation' }],
+    ],
+    [
+      'list markers are stripped',
+      '1. Trained 12 coaches [RLT-1].\n- Held 3 events.',
+      false,
+      [{ sentence: 'Held 3 events.', reason: 'missing_citation' }],
     ],
     [
       'only the offending sentence is rejected',

@@ -1,6 +1,7 @@
 import {
   CITATION_KEY_PATTERN,
   FIGURE_PATTERN,
+  HEADING_LINE_PATTERN,
   LINE_PREFIX_PATTERN,
   SENTENCE_BOUNDARY_PATTERN,
 } from '../config/constants';
@@ -30,6 +31,7 @@ export function extractCitations(text: string): string[] {
 const sentencesOf = (text: string): string[] =>
   text
     .split(/\n+/)
+    .filter((line) => !HEADING_LINE_PATTERN.test(line))
     .flatMap((line) => line.replace(LINE_PREFIX_PATTERN, '').split(SENTENCE_BOUNDARY_PATTERN))
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence !== '');

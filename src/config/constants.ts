@@ -144,5 +144,7 @@ export const EVIDENCE_KINDS = ['deliverable', 'indicator'] as const;
 export const CITATION_KEY_PATTERN = '\\[([A-Z][A-Z0-9]*-\\d+)\\]';
 export const FIGURE_PATTERN = /\d/;
 /** Markdown list or heading prefix stripped before a line is split into sentences. */
-export const LINE_PREFIX_PATTERN = /^\s*(?:#{1,6}|[-*]|\d+[.)])\s+/;
+export const LINE_PREFIX_PATTERN = /^\s*(?:[-*]|\d+[.)])\s+/;
+/** Markdown heading line; titles are not claims, so they are exempt from the citation check. */
+export const HEADING_LINE_PATTERN = /^\s*#{1,6}\s/;
 export const SENTENCE_BOUNDARY_PATTERN = /(?<=[.!?])\s+/;
