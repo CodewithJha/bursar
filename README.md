@@ -3,7 +3,7 @@
 **Grant-compliance co-pilot for nonprofits that already run on Jira and Confluence.**
 Built on Atlassian Forge for Codegeist 2026 (category: Specialized Industries).
 
-> Status: **planning complete, build not started.** All docs in this repo were checked against live sources on **2026-12-05**. See [Status](#status).
+> Status: **built and deployed to the development environment; staging and production releases pending.** See [Status](#status).
 
 ## The problem
 
@@ -34,41 +34,45 @@ Data stays in Forge storage on the customer's site. There is no external egress 
 | [docs/DEMO.md](docs/DEMO.md) | Demo video script (under 5 minutes) |
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Devpost submission checklist |
 
-## Setup
+## Install
 
-Requires an Atlassian account and Node.js 24 (see `.nvmrc`). Commands are final once Phase 0 of [docs/PHASES.md](docs/PHASES.md) is done.
+### Try it on a dev site
+
+Requires an Atlassian account and Node.js 24 (see `.nvmrc`). The Forge CLI is a pinned dev dependency, so run it through `npx`.
 
 ```bash
-# 1. Tooling
-npm install -g @forge/cli@16
-forge login                      # Atlassian email + scoped API token (stdin: forge login --read-token)
-
-# 2. Test site (free demo site, 90 days, Jira + Confluence + Rovo)
-forge site provision
-
-# 3. App
 npm ci && npm ci --prefix frontend
-forge register                   # first time only: writes the app id into manifest.yml (check with `forge create` flow, see PHASES.md Phase 0)
-npm run deploy:dev
-forge install --demo-site
-npm run tunnel                   # live development
+npm run build:frontend
+npx forge login                  # Atlassian email + scoped API token
+npx forge deploy -e development
+npx forge install -e development --site <site>.atlassian.net --product jira
+npx forge install -e development --site <site>.atlassian.net --product confluence
 ```
+
+Install on Jira first, then Confluence. After a scope change, run `npx forge install --upgrade` for both products with `--confirm-scopes`. Use `npx forge tunnel` for live development. Run `npm run check` before every commit.
 
 Configuration lives in Forge environment variables, never in code. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#configuration-reference).
 
-Placeholders to fill in as the project progresses:
+### Install from the Marketplace-free link
 
-- Demo video: `TODO(YouTube link)`
-- Installation link: `TODO(developer console, Distribution page)`
-- Screenshots: `docs/screenshots/` `TODO`
+Installation link: `TODO(developer console, Distribution page)`. Installers must be site admins.
+
+## Screenshots
+
+`TODO(docs/screenshots/: dashboard, grant detail, report pack, published Confluence report)`
+
+Demo video: `TODO(YouTube link)`
 
 ## Status
 
 | Area | State |
 |---|---|
 | Idea, research, rules review | Done |
-| Docs set | Done (this repo) |
-| Code | Not started (Phase 0 next) |
+| Docs set | Done |
+| Code (phases 0 to 8) | Done; `npm run check` green |
+| Hardening and CI (phase 9) | Scopes audited, deploy workflow added (manual trigger only) |
+| Staging and production release | Pending |
+| Install link | Pending |
 | Submission | Due **Dec 23, 2026, 01:30 AM IST** (Dec 22, 12:00 pm PST). Target submitting by Dec 21 |
 
 ## License
