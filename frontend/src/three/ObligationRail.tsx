@@ -18,7 +18,7 @@ export function ObligationRail({
   grant: Grant;
   obligations: Obligation[];
   health: GrantHealth | undefined;
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const locale = useLocale();
   const { periodStart, periodEnd } = grant.payload;
   const today = todayIso();
@@ -27,7 +27,6 @@ export function ObligationRail({
     [obligations, health, periodStart, periodEnd, today],
   );
   const dated = obligations.filter((obligation) => obligation.dueDate);
-  if (dated.length === 0) return null;
   const attention = dated.filter((obligation) => {
     const status = health?.obligations.find(
       (entry) => entry.obligationId === obligation.obligationId,
@@ -40,7 +39,12 @@ export function ObligationRail({
       tilt
       parts={parts}
       size={{ width: RAIL.fallbackWidth, height: RAIL.height }}
-      caption={copy.scenes.rail(dated.length, attention, formatDate(today, locale))}
+      caption={copy.scenes.rail(
+        dated.length,
+        obligations.length - dated.length,
+        attention,
+        formatDate(today, locale),
+      )}
     />
   );
 }

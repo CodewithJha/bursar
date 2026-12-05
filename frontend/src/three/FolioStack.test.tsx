@@ -18,17 +18,26 @@ describe('FolioStack', () => {
     const onSelect = vi.fn();
     const grant = makeGrant();
     const { container } = render(<FolioStack grants={[grant]} onSelect={onSelect} />);
-    await screen.findByText(/1 active grants, 0 at risk or overdue/);
+    await screen.findByText(/1 active and 0 draft grants, 0 at risk or overdue/);
     await userEvent.click(
       container.querySelector('.c3-part[class*="c3-part"]:nth-child(2)') as Element,
     );
     expect(onSelect).toHaveBeenCalledWith(grant.grantId);
   });
 
-  it('draws nothing when no grant is active', () => {
+  it('draws a draft grant too and counts it apart from the active ones', async () => {
     mockResolvers({ getPublicConfig: () => config(14) });
     const { container } = render(
       <FolioStack grants={[makeGrant({ status: 'draft' })]} onSelect={vi.fn()} />,
+    );
+    await screen.findByText(/0 active and 1 draft grants/);
+    expect(container.querySelector('.c3-part')).not.toBeNull();
+  });
+
+  it('draws nothing when every grant is closed', () => {
+    mockResolvers({ getPublicConfig: () => config(14) });
+    const { container } = render(
+      <FolioStack grants={[makeGrant({ status: 'closed' })]} onSelect={vi.fn()} />,
     );
     expect(container.firstChild).toBeNull();
   });
@@ -39,7 +48,7 @@ describe('FolioStack', () => {
     const partCount = async (days: number): Promise<number> => {
       mockResolvers({ getPublicConfig: () => config(days) });
       const { container, unmount } = render(<FolioStack grants={[grant]} onSelect={vi.fn()} />);
-      await screen.findByText(/1 active grants/);
+      await screen.findByText(/1 active and 0 draft grants/);
       const count = container.querySelectorAll('.c3-part').length;
       unmount();
       return count;

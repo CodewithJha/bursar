@@ -116,12 +116,14 @@ export const copy = {
     note: 'Note:',
   },
   scenes: {
-    folio: (active: number, attention: number, hidden: number) =>
-      `${String(active)} active grants, ${String(attention)} at risk or overdue.${
+    folio: (active: number, drafts: number, attention: number, hidden: number) =>
+      `${String(active)} active and ${String(drafts)} draft grants, ${String(attention)} at risk or overdue.${
         hidden > 0 ? ` ${String(hidden)} more are in the list.` : ''
-      } Slab thickness shows award size.`,
-    rail: (dated: number, attention: number, today: string) =>
-      `${String(dated)} obligations with a due date, ${String(attention)} at risk or overdue. Pegs sit at due dates and grow with progress. Today is ${today}.`,
+      } Slab thickness shows award size; drafts are paler.`,
+    rail: (dated: number, undated: number, attention: number, today: string) =>
+      `${String(dated)} obligations with a due date${
+        undated > 0 ? `, ${String(undated)} without one (not shown)` : ''
+      }, ${String(attention)} at risk or overdue. Pegs sit at due dates and grow with progress. Today is ${today}.`,
     seal: (gaps: number, published: boolean) =>
       `${String(gaps)} evidence gaps. ${published ? 'Published.' : 'Not published yet.'}`,
   },

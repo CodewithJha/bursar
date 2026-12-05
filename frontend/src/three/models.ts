@@ -59,7 +59,7 @@ export function folioParts(grants: Grant[], today: string, leadDays: number): Pa
         key: `${id}-body`,
         kind: 'box',
         size: [width, high, depth],
-        color: 'surface-raised',
+        color: grant.status === 'draft' ? 'surface-sunken' : 'surface-raised',
       },
       {
         ...common,

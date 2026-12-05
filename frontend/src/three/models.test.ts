@@ -38,6 +38,14 @@ describe('folioParts', () => {
     expect(tabs.map((p) => p.id)).toEqual([soon.grantId, late.grantId]);
   });
 
+  it('draws a draft slab in a lighter colour than an active one', () => {
+    const draft = makeGrant({ status: 'draft' });
+    const bodies = folioParts([draft, grantAt(2, 1)], today, leadDays).filter((p) =>
+      p.key.endsWith('-body'),
+    );
+    expect(bodies.map((p) => p.color)).toEqual(['surface-sunken', 'surface-raised']);
+  });
+
   it('engraves a different shape for each status', () => {
     const grants = [grantAt(1, 1), grantAt(2, 1)];
     grants[0] = {
@@ -72,6 +80,8 @@ describe('railParts', () => {
     const undated = { ...first!, dueDate: undefined };
     const parts = railParts([undated], undefined, period, today);
     expect(parts.some((p) => p.id)).toBe(false);
+    expect(parts.some((p) => p.key === 'rail')).toBe(true);
+    expect(parts.some((p) => p.key === 'today')).toBe(true);
   });
 });
 

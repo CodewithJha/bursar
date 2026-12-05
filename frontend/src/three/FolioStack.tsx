@@ -9,8 +9,9 @@ import { folioParts, grantStatus } from './models';
 import { Scene3D } from './Scene3D';
 
 const NEEDS_ATTENTION = ['at_risk', 'overdue'];
+const OPEN_STATUSES: Grant['status'][] = ['active', 'draft'];
 
-/** One slab per active grant. The grant list beside it stays the accessible control. */
+/** One slab per active or draft grant (drafts lighter). The grant list beside it stays the accessible control. */
 export function FolioStack({
   grants,
   onSelect,
@@ -18,20 +19,29 @@ export function FolioStack({
   grants: Grant[];
   onSelect: (grantId: string) => void;
 }): React.JSX.Element | null {
-  const active = useMemo(() => grants.filter((grant) => grant.status === 'active'), [grants]);
+  const shown = useMemo(
+    () => grants.filter((grant) => OPEN_STATUSES.includes(grant.status)),
+    [grants],
+  );
   const [config] = useAsync(() => request('getPublicConfig'), []);
   const leadDays = config.status === 'ready' ? config.data.reportLeadDays : undefined;
   const parts = useMemo(
-    () => (leadDays === undefined ? [] : folioParts(active, todayIso(), leadDays)),
-    [active, leadDays],
+    () => (leadDays === undefined ? [] : folioParts(shown, todayIso(), leadDays)),
+    [shown, leadDays],
   );
-  if (active.length === 0 || leadDays === undefined) return null;
-  const attention = active.filter((grant) => NEEDS_ATTENTION.includes(grantStatus(grant))).length;
+  if (shown.length === 0 || leadDays === undefined) return null;
+  const drafts = shown.filter((grant) => grant.status === 'draft').length;
+  const attention = shown.filter((grant) => NEEDS_ATTENTION.includes(grantStatus(grant))).length;
   return (
     <Scene3D
       parts={parts}
       size={FOLIO.size}
-      caption={copy.scenes.folio(active.length, attention, Math.max(0, active.length - FOLIO.max))}
+      caption={copy.scenes.folio(
+        shown.length - drafts,
+        drafts,
+        attention,
+        Math.max(0, shown.length - FOLIO.max),
+      )}
       onSelect={onSelect}
     />
   );
