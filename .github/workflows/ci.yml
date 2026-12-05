@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Steps below are skipped until the project has code (Phase 0 adds package.json).
+      - name: Set up Node
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        if: hashFiles('package.json') != ''
+        run: npm ci
+
+      - name: Install frontend dependencies
+        if: hashFiles('frontend/package.json') != ''
+        run: npm ci --prefix frontend
+
+      - name: Format check
+        if: hashFiles('package.json') != ''
+        run: npm run format:check
+
+      - name: Lint
+        if: hashFiles('package.json') != ''
+        run: npm run lint
+
+      - name: Typecheck
+        if: hashFiles('package.json') != ''
+        run: npm run typecheck
+
+      - name: Test
+        if: hashFiles('package.json') != ''
+        run: npm run test:coverage
+
+      - name: Build frontend
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run build:frontend
+
+      # Non-blocking until Phase 0 confirms `forge lint` runs without credentials in CI.
+      - name: Forge lint
+        if: hashFiles('manifest.yml') != ''
+        continue-on-error: true
+        run: npx --yes @forge/cli@16 lint
