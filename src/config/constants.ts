@@ -62,3 +62,5 @@ export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
 /** Upper bound the Jira search API accepts for maxResults. */
 export const JIRA_MAX_PAGE_SIZE = 100;
+
+export const PROGRESS_MODES = ['count', 'points'] as const;
