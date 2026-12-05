@@ -95,7 +95,7 @@ Rules: write the test with the code; fix a bug by adding a failing test first; t
 
 ## 9. Git and review workflow
 
-- Trunk-based. `main` is always deployable. Work on short-lived branches `feat/<topic>`, `fix/<topic>`, `docs/<topic>`; squash-merge by PR. Direct pushes to `main` are acceptable only for docs while the repo has one contributor.
+- Trunk-based. `main` is always deployable. Work on short-lived branches `feat/<topic>`, `fix/<topic>`, `docs/<topic>`; squash-merge by PR. While the repo has one contributor, direct commits to `main` are allowed once `npm run check` passes; CI must stay green.
 - Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `perf:`. One logical change per commit, with a body when the why is not obvious. Commit after each task; never commit failing checks.
 - No secrets, tokens, `.env` files, `.forge/` contents, or real customer data in commits. If a secret is committed, revoke it first, then clean history.
 - Pull requests use `.github/pull_request_template.md`. Keep PRs small (under about 400 changed lines excluding lockfiles and fixtures).
