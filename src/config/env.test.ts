@@ -31,6 +31,7 @@ describe('loadConfig', () => {
       [ENV_VARS.logLevel]: 'debug',
       [ENV_VARS.atRiskGap]: '0.3',
       [ENV_VARS.jiraMaxPages]: '2',
+      [ENV_VARS.twgMaxPages]: '3',
       [ENV_VARS.featureTwg]: 'false',
       [ENV_VARS.featureDemoSeed]: 'true',
       [ENV_VARS.progressByPoints]: 'true',
@@ -39,6 +40,7 @@ describe('loadConfig', () => {
       logLevel: 'debug',
       atRiskGap: 0.3,
       jiraMaxPages: 2,
+      twgMaxPages: 3,
       featureTwg: false,
       featureDemoSeed: true,
       progressByPoints: true,
@@ -53,6 +55,7 @@ describe('loadConfig', () => {
     [ENV_VARS.jiraPageSize, '101'],
     [ENV_VARS.jiraMaxPages, '0'],
     [ENV_VARS.maxLetterChars, '1.5'],
+    [ENV_VARS.twgMaxPages, '0'],
     [ENV_VARS.featureTwg, 'yes'],
   ])('rejects %s=%s and names the variable', (name, value) => {
     const error = failure({ [name]: value });

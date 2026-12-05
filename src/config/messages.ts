@@ -39,5 +39,6 @@ export const WARNINGS = {
   jiraTruncated: 'Some linked Jira work was not loaded, so progress may be understated.',
   jiraLinkFailed: 'Jira did not answer for some links, so their work is missing from this status.',
   letterTruncated: 'The award letter was cut at the size limit, so later clauses may be missing.',
+  twgIncomplete: 'Related context may be incomplete: Teamwork Graph did not return everything.',
   skippedRecords: 'Some stored records could not be read and were left out.',
 } as const;

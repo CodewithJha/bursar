@@ -1,3 +1,4 @@
+import type { RELATED_KINDS } from '../config/constants';
 import type { ENTITIES } from '../config/keys';
 import type { EvidencePack } from '../domain/evidence';
 import type { Grant, Link, Obligation, ReportRun, SchemaMeta } from '../contracts';
@@ -80,11 +81,26 @@ export type PublisherPort = {
   createReportPage(page: ReportPage): Promise<{ id: string; url: string }>;
 };
 
-export type RelatedItem = { id: string; type: string; title: string; url: string };
+export type RelatedItem = {
+  id: string;
+  kind: (typeof RELATED_KINDS)[number];
+  title: string;
+  /** People have no page to open. */
+  url?: string;
+};
+
+export type RelatedTarget = {
+  /** Site id used to build the ARIs Teamwork Graph expects. */
+  cloudId: string;
+  /** The award-letter page, when the grant has one. */
+  pageId?: string;
+  /** Numeric Jira project ids. */
+  projectIds: readonly string[];
+};
 
 export type GraphPort = {
   /** Partial results are returned with warnings; callers show them as possibly incomplete. */
-  findRelated(pageId: string): Promise<{ items: RelatedItem[]; warnings: string[] }>;
+  findRelated(target: RelatedTarget): Promise<{ items: RelatedItem[]; warnings: string[] }>;
 };
 
 export type ClockPort = { now(): Date };

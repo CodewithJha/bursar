@@ -17,6 +17,8 @@ export const DEFAULTS = {
   progressByPoints: false,
   /** Characters of award-letter text returned to the agent. */
   maxLetterChars: 60_000,
+  /** Teamwork Graph pages fetched per query (25 items each); hitting it marks the result incomplete. */
+  twgMaxPages: 2,
   featureTwg: true,
   featureScheduler: false,
   featureDemoSeed: false,
@@ -32,6 +34,7 @@ export const ENV_VARS = {
   jiraStoryPointsField: 'BURSAR_JIRA_STORY_POINTS_FIELD',
   progressByPoints: 'BURSAR_PROGRESS_BY_POINTS',
   maxLetterChars: 'BURSAR_MAX_LETTER_CHARS',
+  twgMaxPages: 'BURSAR_TWG_MAX_PAGES',
   featureTwg: 'BURSAR_FEATURE_TWG',
   featureScheduler: 'BURSAR_FEATURE_SCHEDULER',
   featureDemoSeed: 'BURSAR_FEATURE_DEMO_SEED',
@@ -85,6 +88,15 @@ export const HTTP_STATUS = {
   tooManyRequests: 429,
   serverError: 500,
 } as const;
+
+/** Teamwork Graph curated queries return at most this many items per page. */
+export const TWG_PAGE_SIZE = 25;
+
+/** Kinds of related item the Related context panel can show. */
+export const RELATED_KINDS = ['page', 'person', 'issue'] as const;
+
+/** Project keys looked up for related work per grant. */
+export const MAX_RELATED_PROJECTS = 3;
 
 export const MS_PER_SECOND = 1000;
 

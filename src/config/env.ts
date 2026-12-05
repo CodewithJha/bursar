@@ -23,6 +23,7 @@ const schema = z.object({
   jiraStoryPointsField: z.string().min(1).default(DEFAULTS.jiraStoryPointsField),
   progressByPoints: flag(DEFAULTS.progressByPoints),
   maxLetterChars: z.coerce.number().int().min(1).default(DEFAULTS.maxLetterChars),
+  twgMaxPages: z.coerce.number().int().min(1).default(DEFAULTS.twgMaxPages),
   featureTwg: flag(DEFAULTS.featureTwg),
   featureScheduler: flag(DEFAULTS.featureScheduler),
   featureDemoSeed: flag(DEFAULTS.featureDemoSeed),

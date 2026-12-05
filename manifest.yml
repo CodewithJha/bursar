@@ -167,6 +167,9 @@ permissions:
     - read:jira-work
     - read:page:confluence
     - write:page:confluence
+    - read:graph:page:confluence
+    - read:graph:issue:jira
+    - read:graph:user:atlassian
 app:
   rovo:
     tag: bursar

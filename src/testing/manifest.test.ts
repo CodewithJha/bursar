@@ -113,6 +113,9 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
 
   it('requests only the scopes the adapters need, and no external egress', () => {
     expect([...manifest.permissions.scopes].sort()).toEqual([
+      'read:graph:issue:jira',
+      'read:graph:page:confluence',
+      'read:graph:user:atlassian',
       'read:jira-work',
       'read:page:confluence',
       'storage:app',
