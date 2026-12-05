@@ -11,3 +11,9 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ERROR_CODES.migrationFailed]: 'Bursar could not update its stored data. Try again later.',
   [ERROR_CODES.internal]: 'Something went wrong. Try again.',
 };
+
+/** Non-fatal notices returned in the envelope's warnings. */
+export const WARNINGS = {
+  jiraTruncated: 'Some linked Jira work was not loaded, so progress may be understated.',
+  skippedRecords: 'Some stored records could not be read and were left out.',
+} as const;
