@@ -13,6 +13,8 @@ export const DEFAULTS = {
   jiraMaxPages: 5,
   /** Jira custom field holding story points; it differs per site ("Story point estimate"). */
   jiraStoryPointsField: 'customfield_10016',
+  /** Weight progress by story points instead of issue count (opt-in; count is the default). */
+  progressByPoints: false,
   /** Characters of award-letter text returned to the agent. */
   maxLetterChars: 60_000,
   featureTwg: true,
@@ -28,6 +30,7 @@ export const ENV_VARS = {
   jiraPageSize: 'BURSAR_JIRA_PAGE_SIZE',
   jiraMaxPages: 'BURSAR_JIRA_MAX_PAGES',
   jiraStoryPointsField: 'BURSAR_JIRA_STORY_POINTS_FIELD',
+  progressByPoints: 'BURSAR_PROGRESS_BY_POINTS',
   maxLetterChars: 'BURSAR_MAX_LETTER_CHARS',
   featureTwg: 'BURSAR_FEATURE_TWG',
   featureScheduler: 'BURSAR_FEATURE_SCHEDULER',

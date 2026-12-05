@@ -18,6 +18,10 @@ describe('loadConfig', () => {
     expect(loadConfig({})).toEqual(DEFAULTS);
   });
 
+  it('counts issues by default, not story points', () => {
+    expect(loadConfig({}).progressByPoints).toBe(false);
+  });
+
   it('treats empty values as unset', () => {
     expect(loadConfig({ [ENV_VARS.logLevel]: '' }).logLevel).toBe(DEFAULTS.logLevel);
   });
@@ -29,6 +33,7 @@ describe('loadConfig', () => {
       [ENV_VARS.jiraMaxPages]: '2',
       [ENV_VARS.featureTwg]: 'false',
       [ENV_VARS.featureDemoSeed]: 'true',
+      [ENV_VARS.progressByPoints]: 'true',
     });
     expect(config).toMatchObject({
       logLevel: 'debug',
@@ -36,6 +41,7 @@ describe('loadConfig', () => {
       jiraMaxPages: 2,
       featureTwg: false,
       featureDemoSeed: true,
+      progressByPoints: true,
     });
   });
 

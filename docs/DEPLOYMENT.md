@@ -48,6 +48,7 @@ All tunables are optional. Defaults live in `src/config/constants.ts`; the table
 | `BURSAR_JIRA_PAGE_SIZE` | `100` | `maxResults` for JQL search requests |
 | `BURSAR_JIRA_MAX_PAGES` | `5` | Page cap per status call; sets `truncated` when hit |
 | `BURSAR_JIRA_STORY_POINTS_FIELD` | `customfield_10016` | Jira field id that holds story points (differs per site) |
+| `BURSAR_PROGRESS_BY_POINTS` | `false` | Progress counts issues by default; `true` weights by story points (falls back to counting when any issue lacks points) |
 | `BURSAR_MAX_LETTER_CHARS` | `60000` | Max award-letter text returned to the agent |
 | `BURSAR_FEATURE_TWG` | `true` | Enable Teamwork Graph reads |
 | `BURSAR_FEATURE_SCHEDULER` | `false` | Enable the stretch scheduled health check |

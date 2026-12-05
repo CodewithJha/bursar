@@ -12,7 +12,7 @@ type Deps = {
   storage: StoragePort;
   jira: JiraPort;
   clock: ClockPort;
-  config: Pick<Config, 'atRiskGap' | 'reportLeadDays' | 'jiraMaxPages'>;
+  config: Pick<Config, 'atRiskGap' | 'reportLeadDays' | 'jiraMaxPages' | 'progressByPoints'>;
 };
 
 export type StatusService = { getGrantStatus(grantId: string): Promise<GrantHealth> };
@@ -69,7 +69,7 @@ export function createStatusService({ storage, jira, clock, config }: Deps): Sta
         today,
       );
       const assess = (work: WorkItem[], start: IsoDate, due: IsoDate): Assessment => {
-        const progress = computeProgress(work, 'points');
+        const progress = computeProgress(work, config.progressByPoints ? 'points' : 'count');
         const elapsed = elapsedRatio(start, due, today);
         const input = { progress, elapsed, work, dueDate: due, today, daysToNextReport };
         return { progress, health: computeHealth(input, config) };
