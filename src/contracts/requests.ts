@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from '../config/constants';
 import { idSchema, pageIdSchema } from './common';
 import { grantStatusSchema, saveGrantInputSchema } from './grant';
+import { buildReportPackRequestSchema, publishReportRequestSchema } from './report';
 import { saveLinkInputSchema } from './link';
 import { saveObligationInputSchema } from './obligation';
 
@@ -30,6 +31,8 @@ export const resolverRequests = {
   linkWork: saveLinkInputSchema,
   unlinkWork: linkIdRequestSchema,
   getGrantStatus: grantIdRequestSchema,
+  buildReportPack: buildReportPackRequestSchema,
+  publishReport: publishReportRequestSchema,
 } as const;
 
 /** Rovo action input: one JSON string the model produced, validated by the service. */

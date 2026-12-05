@@ -14,13 +14,16 @@ describe('advisor prompt', () => {
   });
 
   it('names only actions that exist', () => {
-    const named = prompt.match(/\b(?:get|save|list)-[a-z-]+/g) ?? [];
+    const named = prompt.match(/\b(?:get|save|list|build|publish)-[a-z-]+/g) ?? [];
     for (const key of new Set(named)) expect(Object.values(ACTIONS)).toContain(key);
   });
 
   it.each([
     ['numbers only from tool output', /Never state a number[^.]*not in tool output/],
-    ['confirmation before saving', /Never save anything before the user has seen a preview/],
+    [
+      'confirmation before saving',
+      /Never save or publish anything before the user has seen a preview/,
+    ],
     ['incomplete on tool errors', /say the result is incomplete/],
     ['no emoji', /No emoji/],
     ['headings exempt from citations', /Headings need no citation/],

@@ -9,9 +9,17 @@ import { createLetterService } from '../services/letterService';
 import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
 import type { JiraPort } from '../services/ports';
+import { createReportService } from '../services/reportService';
 import { createStatusService } from '../services/statusService';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
-import { fakeJira, fixedClock, issue, sequentialIds, silentLogger } from '../testing/fakes/ports';
+import {
+  fakeJira,
+  fakePublisher,
+  fixedClock,
+  issue,
+  sequentialIds,
+  silentLogger,
+} from '../testing/fakes/ports';
 import { IDS, makeGrant, makeLink, makeObligation } from '../testing/fixtures/records';
 import type { Services } from './container';
 import { createHandlers, handler, ping } from './resolvers';
@@ -36,6 +44,12 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
     links: createLinkService(deps),
     letters: createLetterService({ confluence: { getPageText: vi.fn() }, logger: silentLogger }),
     status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
+    reports: createReportService({
+      ...deps,
+      jira: fakeJira({}),
+      publisher: fakePublisher(),
+      config: DEFAULTS,
+    }),
     ready,
   };
   return { storage, ready, handlers: createHandlers(() => services) };

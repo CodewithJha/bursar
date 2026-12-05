@@ -14,6 +14,11 @@ export function ping(): Envelope<string> {
   return { ok: true, data: PING_REPLY, warnings: [] };
 }
 
+const incompleteWarnings = (data: { truncated: boolean; unavailableLinks: number }): string[] => [
+  ...(data.truncated ? [WARNINGS.jiraTruncated] : []),
+  ...(data.unavailableLinks > 0 ? [WARNINGS.jiraLinkFailed] : []),
+];
+
 /** Wires each resolver: parse the payload, call one service, wrap the result in the envelope. */
 export function createHandlers(build: () => Services): Record<string, Handler> {
   const bound = createEndpoint(build);
@@ -62,11 +67,15 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
     }),
     [RESOLVERS.getGrantStatus]: endpoint('getGrantStatus', async ({ status }, { grantId }) => {
       const health = await status.getGrantStatus(grantId);
-      return success(health, [
-        ...(health.truncated ? [WARNINGS.jiraTruncated] : []),
-        ...(health.unavailableLinks > 0 ? [WARNINGS.jiraLinkFailed] : []),
-      ]);
+      return success(health, incompleteWarnings(health));
     }),
+    [RESOLVERS.buildReportPack]: endpoint('buildReportPack', async ({ reports }, input) => {
+      const result = await reports.buildPack(input);
+      return success(result, incompleteWarnings(result));
+    }),
+    [RESOLVERS.publishReport]: endpoint('publishReport', async ({ reports }, input) =>
+      success(await reports.publish(input)),
+    ),
   };
 }
 

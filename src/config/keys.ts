@@ -12,6 +12,8 @@ export const RESOLVERS = {
   linkWork: 'linkWork',
   unlinkWork: 'unlinkWork',
   getGrantStatus: 'getGrantStatus',
+  buildReportPack: 'buildReportPack',
+  publishReport: 'publishReport',
 } as const;
 
 export const PING_REPLY = 'pong';
@@ -22,6 +24,8 @@ export const ACTIONS = {
   saveGrantDraft: 'save-grant-draft',
   listGrants: 'list-grants',
   getGrantStatus: 'get-grant-status',
+  buildReportPack: 'build-report-pack',
+  publishReport: 'publish-report',
 } as const;
 
 /** Custom Entity Store entity names; must equal `app.storage.entities[].name` in manifest.yml. */

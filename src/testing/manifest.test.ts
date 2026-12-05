@@ -118,7 +118,7 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
     }
   });
 
-  it('declares the Bursar Advisor with all four actions and a prompt file that exists', () => {
+  it('declares the Bursar Advisor with every action and a prompt file that exists', () => {
     const agents = manifest.modules['rovo:agent'];
     expect(agents).toHaveLength(1);
     const [agent] = agents;
@@ -130,16 +130,22 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
     expect(existsSync(join(import.meta.dirname, '../..', resource?.path ?? '', file))).toBe(true);
   });
 
-  it('marks only save-grant-draft as a write, with the single grantJson input', () => {
+  it('marks only save-grant-draft and publish-report as writes', () => {
     const verbs = Object.fromEntries(manifest.modules.action.map((a) => [a.key, a.actionVerb]));
     expect(verbs).toEqual({
       [ACTIONS.getAwardLetterText]: 'GET',
       [ACTIONS.saveGrantDraft]: 'CREATE',
       [ACTIONS.listGrants]: 'GET',
       [ACTIONS.getGrantStatus]: 'GET',
+      [ACTIONS.buildReportPack]: 'GET',
+      [ACTIONS.publishReport]: 'CREATE',
     });
     const save = manifest.modules.action.find((a) => a.key === ACTIONS.saveGrantDraft);
     expect(save?.inputs).toEqual({ grantJson: { type: 'string', required: true } });
+    const publish = manifest.modules.action.find((a) => a.key === ACTIONS.publishReport);
+    expect(Object.keys(publish?.inputs ?? {}).sort()).toEqual(
+      ['grantId', 'narrativeMarkdown', 'periodEnd', 'periodStart'].sort(),
+    );
   });
 
   it('points every function handler at an export of src/index.ts', async () => {

@@ -8,6 +8,8 @@ import {
   linkSchema,
   obligationSchema,
   publicConfigSchema,
+  publishResultSchema,
+  reportPackSchema,
   type ErrorEnvelope,
   type resolverRequests,
 } from '../../../src/contracts';
@@ -32,6 +34,8 @@ const responses = {
   linkWork: linkSchema,
   unlinkWork: z.null(),
   getGrantStatus: grantHealthSchema,
+  buildReportPack: reportPackSchema,
+  publishReport: publishResultSchema,
 } as const;
 
 type Responses = typeof responses;

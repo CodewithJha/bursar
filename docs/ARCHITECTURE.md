@@ -149,9 +149,9 @@ UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads oblig
 
 ### 3. Draft and publish a report
 
-1. `build-report-pack(grantId, periodKey)` returns the deterministic evidence pack, including the allowed citation keys.
+1. `build-report-pack(grantId, periodStart, periodEnd)` returns the deterministic evidence pack, including the allowed citation keys.
 2. The agent writes the narrative, citing keys in `[KEY-123]` form.
-3. `publish-report(grantId, periodKey, narrativeMarkdown)` runs `validateCitations`; on failure it returns the offending sentences so the agent can fix them. On success the Confluence adapter creates a page (`POST /wiki/api/v2/pages`) with the narrative, the per-deliverable evidence table with links, and a Gaps section; a `reportrun` record is stored.
+3. `publish-report(grantId, periodStart, periodEnd, narrativeMarkdown)` runs `validateCitations`; on failure it returns `{ status: 'rejected', rejected: [...] }` with the offending sentences and publishes nothing, so the agent can fix them. The narrative is optional for the UI, which lets the server write a cited one from the pack. On success the Confluence adapter creates a child page of the grant's award-letter page (`sourcePageId`, same space; `POST /wiki/api/v2/pages`) with the narrative, the per-deliverable evidence table with links, and a Gaps section; a `reportrun` record is stored.
 
 ### 4. MCP and agent tools
 
