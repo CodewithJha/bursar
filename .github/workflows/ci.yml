@@ -58,9 +58,10 @@ jobs:
         if: hashFiles('frontend/package.json') != ''
         run: npm run build:frontend
 
-      # Non-blocking: forge lint fails with "Not logged in" without FORGE_EMAIL and FORGE_API_TOKEN.
-      # Add those secrets (docs/DEPLOYMENT.md), then remove continue-on-error.
       - name: Forge lint
         if: hashFiles('manifest.yml') != ''
-        continue-on-error: true
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+          FORGE_DISABLE_ANALYTICS: '1'
         run: npm run forge:lint
