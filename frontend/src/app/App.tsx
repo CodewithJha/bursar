@@ -75,7 +75,6 @@ export function App(): React.JSX.Element {
       <GrantList
         grants={list}
         selectedId={selectedId}
-        version={version}
         onSelect={(id) => {
           setSelectedId(id);
           setEditing(null);

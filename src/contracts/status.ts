@@ -1,12 +1,8 @@
 import { z } from 'zod';
-import {
-  HEALTH_REASONS,
-  HEALTH_STATUSES,
-  OBLIGATION_KINDS,
-  PROGRESS_MODES,
-} from '../config/constants';
+import { OBLIGATION_KINDS, PROGRESS_MODES } from '../config/constants';
 import { idSchema, isoDateSchema, titleSchema } from './common';
 import { grantSchema } from './grant';
+import { healthSchema } from './health';
 import { linkSchema } from './link';
 import { obligationSchema } from './obligation';
 
@@ -16,13 +12,6 @@ const progressSchema = z.object({
   done: z.number(),
   total: z.number(),
   ratio: z.number(),
-});
-
-const healthSchema = z.object({
-  status: z.enum(HEALTH_STATUSES),
-  reasons: z.array(
-    z.object({ code: z.enum(Object.values(HEALTH_REASONS)), value: z.number().optional() }),
-  ),
 });
 
 const trackedSchema = z.object({ progress: progressSchema, health: healthSchema });

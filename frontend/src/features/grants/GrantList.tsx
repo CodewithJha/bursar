@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { Grant } from '../../../../src/contracts';
 import { copy } from '../../copy/en';
 import { PlusIcon } from '../../design/icons';
 import { StatusMark } from '../../design/StatusMark';
 import { request } from '../../lib/api';
-import { useAsync } from '../../lib/useAsync';
+import { formatDate } from '../../lib/format';
+import { useLocale } from '../../lib/locale';
 import './grants.css';
 
 type Props = {
@@ -11,41 +13,62 @@ type Props = {
   selectedId: string | null;
   onSelect: (grantId: string) => void;
   onAdd: () => void;
-  /** Bumps when something changed, so row health is fetched again. */
-  version: number;
 };
 
-function RowStatus({ grant, version }: { grant: Grant; version: number }): React.JSX.Element {
-  const [state] = useAsync(
-    () => request('getGrantStatus', { grantId: grant.grantId }),
-    [grant.grantId, version],
-  );
-  if (state.status === 'loading') return <span className="helper">{copy.shell.loading}</span>;
-  if (state.status === 'error')
-    return <span className="helper">{copy.grants.healthUnavailable}</span>;
-  const days = state.data.daysToNextReport;
-  const report =
-    days === null
-      ? copy.grants.noReport
-      : days < 0
-        ? copy.grants.reportPastDue(String(-days))
-        : copy.grants.reportIn(String(days));
+type Summary = { status: NonNullable<Grant['payload']['health']>['status']; date: string };
+type Check = { state: 'idle' | 'busy' | 'failed'; summary?: Summary };
+
+const DATE_CHARS = 10;
+
+/** Shows the saved health; the Jira lookup runs only when the person asks for it. */
+function RowStatus({ grant }: { grant: Grant }): React.JSX.Element {
+  const locale = useLocale();
+  const [check, setCheck] = useState<Check>({ state: 'idle' });
+  const saved = grant.payload.health;
+  const summary =
+    check.summary ??
+    (saved ? { status: saved.status, date: saved.computedAt.slice(0, DATE_CHARS) } : undefined);
+
+  const refresh = (): void => {
+    setCheck({ state: 'busy', ...(summary ? { summary } : {}) });
+    request('getGrantStatus', { grantId: grant.grantId }).then(
+      ({ data }) => {
+        setCheck({ state: 'idle', summary: { status: data.health.status, date: data.asOf } });
+      },
+      () => {
+        setCheck({ state: 'failed', ...(summary ? { summary } : {}) });
+      },
+    );
+  };
+
   return (
     <>
-      <StatusMark status={state.data.health.status} />
-      <span className="helper mono">{report}</span>
+      {summary ? (
+        <>
+          <StatusMark status={summary.status} />
+          <span className="helper mono">
+            {copy.grants.checkedOn(formatDate(summary.date, locale))}
+          </span>
+        </>
+      ) : (
+        <span className="helper">{copy.grants.notChecked}</span>
+      )}
+      {check.state === 'failed' && <span className="helper">{copy.grants.healthUnavailable}</span>}
+      <button
+        type="button"
+        className="button button-tertiary"
+        disabled={check.state === 'busy'}
+        aria-label={copy.grants.refreshFor(grant.payload.title)}
+        onClick={refresh}
+      >
+        {check.state === 'busy' ? copy.grants.refreshing : copy.grants.refresh}
+      </button>
     </>
   );
 }
 
 /** The rail's grant list. Each row is a real button, so the list is fully keyboard operable. */
-export function GrantList({
-  grants,
-  selectedId,
-  onSelect,
-  onAdd,
-  version,
-}: Props): React.JSX.Element {
+export function GrantList({ grants, selectedId, onSelect, onAdd }: Props): React.JSX.Element {
   return (
     <>
       <div className="rail-head">
@@ -57,7 +80,7 @@ export function GrantList({
       </div>
       <ul className="grant-list">
         {grants.map((grant) => (
-          <li key={grant.grantId}>
+          <li key={grant.grantId} className="grant-item">
             <button
               type="button"
               className="grant-row"
@@ -71,8 +94,10 @@ export function GrantList({
                 {grant.payload.funder}
                 {grant.status === 'draft' ? ` · ${copy.grants.draft}` : ''}
               </span>
-              <RowStatus grant={grant} version={version} />
             </button>
+            <div className="grant-status">
+              <RowStatus grant={grant} />
+            </div>
           </li>
         ))}
       </ul>

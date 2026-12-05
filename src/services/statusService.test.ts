@@ -71,6 +71,23 @@ describe('statusService', () => {
     });
   });
 
+  it('saves a health summary on the grant without touching updatedAt', async () => {
+    const jira = fakeJira({
+      'RLT-1': { issues: [issue('RLT-2', { isBlocked: true })] },
+      'RLT-9': { issues: [] },
+    });
+    const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
+      IDS.grant,
+    );
+    const stored = await storage.get(ENTITIES.grant, IDS.grant);
+    expect(stored?.payload.health).toEqual({
+      status: status.health.status,
+      reasons: status.health.reasons,
+      computedAt: '2026-07-02T00:00:00.000Z',
+    });
+    expect(stored?.payload.updatedAt).toBe(makeGrant().payload.updatedAt);
+  });
+
   it('flags blocked and overdue work as at risk', async () => {
     const jira = fakeJira({
       'RLT-1': {

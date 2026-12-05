@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { GRANT_STATUSES } from '../config/constants';
+import { healthSchema } from './health';
 import {
   currencySchema,
   idSchema,
@@ -39,7 +40,12 @@ export const grantSchema = z.object({
   nextReportDue: isoDateSchema,
   schemaVersion: schemaVersionSchema,
   payload: grantFields
-    .extend({ createdAt: isoTimestampSchema, updatedAt: isoTimestampSchema })
+    .extend({
+      createdAt: isoTimestampSchema,
+      updatedAt: isoTimestampSchema,
+      /** Last computed health, saved by getGrantStatus so the list needs no Jira calls. */
+      health: healthSchema.extend({ computedAt: isoTimestampSchema }).optional(),
+    })
     .refine(periodIsOrdered, periodMessage),
 });
 

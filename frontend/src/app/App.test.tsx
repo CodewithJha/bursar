@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { copy } from '../copy/en';
 import { fail, mockResolvers, ok } from '../test/bridge';
-import { makeDetail, makeGrant, makeHealth } from '../test/fixtures';
+import { IDS, makeDetail, makeGrant, makeHealth } from '../test/fixtures';
 import { App } from './App';
 
 vi.mock('@forge/bridge', () => ({
@@ -44,8 +44,13 @@ describe('App', () => {
   it('lists grants with status, opens the first and selects another on click', async () => {
     const other = makeGrant({
       grantId: '1b4e28ba-2fa1-4d3b-a3f5-9e4d5c6b7a80',
-      payload: { ...makeGrant().payload, title: 'Summer Reading Camp' },
+      payload: {
+        ...makeGrant().payload,
+        title: 'Summer Reading Camp',
+        health: { status: 'on_track', reasons: [], computedAt: '2026-05-01T09:00:00.000Z' },
+      },
     });
+    const statusCalls: string[] = [];
     mockResolvers({
       listGrants: (payload) =>
         page((payload as { status: string }).status === 'active' ? [makeGrant()] : [other]),
@@ -54,7 +59,10 @@ describe('App', () => {
         const id = (payload as { grantId: string }).grantId;
         return ok(id === other.grantId ? { ...detail, grant: other } : detail);
       },
-      getGrantStatus: () => ok(makeHealth()),
+      getGrantStatus: (payload) => {
+        statusCalls.push((payload as { grantId: string }).grantId);
+        return ok(makeHealth());
+      },
     });
     render(<App />);
 
@@ -62,11 +70,19 @@ describe('App', () => {
       await screen.findByRole('heading', { level: 1, name: 'Reading Together 2026' }),
     ).toBeInTheDocument();
     const rail = screen.getByRole('navigation', { name: copy.shell.railLabel });
+    expect(await screen.findByText(copy.status.on_track)).toBeInTheDocument();
+    expect(screen.getByText(copy.grants.notChecked)).toBeInTheDocument();
+    expect(statusCalls).toEqual([IDS.grant]);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: copy.grants.refreshFor('Reading Together 2026') }),
+    );
     expect(await screen.findAllByText(copy.status.at_risk)).not.toHaveLength(0);
-    await userEvent.click(await screen.findByRole('button', { name: /Summer Reading Camp/ }));
+    expect(screen.queryByText(copy.grants.notChecked)).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /^Summer Reading Camp/ }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Summer Reading Camp' }),
     ).toBeInTheDocument();
-    expect(rail).toContainElement(screen.getByRole('button', { name: /Summer Reading Camp/ }));
+    expect(rail).toContainElement(screen.getByRole('button', { name: /^Summer Reading Camp/ }));
   });
 });

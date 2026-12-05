@@ -1,7 +1,7 @@
 import { EVIDENCE_KINDS, ISO_DATE_LENGTH } from '../config/constants';
 import type { Config } from '../config/env';
 import { AppError } from '../config/errors';
-import { ERROR_CODES } from '../config/keys';
+import { ENTITIES, ERROR_CODES } from '../config/keys';
 import type { GrantHealth, Link } from '../contracts';
 import { computeHealth } from '../domain/health';
 import { computeProgress } from '../domain/progress';
@@ -17,6 +17,7 @@ type Deps = {
   config: Pick<Config, 'atRiskGap' | 'reportLeadDays' | 'jiraMaxPages' | 'progressByPoints'>;
 };
 
+/** Also saves the overall health on the grant, which is what the list shows. */
 export type StatusService = { getGrantStatus(grantId: string): Promise<GrantHealth> };
 
 function toWorkItem(issue: JiraIssue, today: IsoDate): WorkItem {
@@ -95,11 +96,19 @@ export function createStatusService({ storage, jira, clock, config }: Deps): Sta
       const allWork = new Map(work.flat().map((item) => [item.key, item]));
 
       const { periodStart, periodEnd } = grant.payload;
+      const overall = assess([...allWork.values()], periodStart, periodEnd);
+      await storage.put(ENTITIES.grant, {
+        ...grant,
+        payload: {
+          ...grant.payload,
+          health: { ...overall.health, computedAt: clock.now().toISOString() },
+        },
+      });
       return {
         grantId,
         asOf: today,
         daysToNextReport,
-        ...assess([...allWork.values()], periodStart, periodEnd),
+        ...overall,
         obligations: tracked.map((obligation, index) => ({
           obligationId: obligation.obligationId,
           kind: obligation.kind,

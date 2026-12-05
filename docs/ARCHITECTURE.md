@@ -102,7 +102,7 @@ Storage is the Custom Entity Store through `@forge/kvs` (scope `storage:app`). D
 
 | Entity | Key | Attributes (typed) | Indexes | Notes |
 |---|---|---|---|---|
-| `grant` | `grantId` (UUID v4) | `grantId` string, `status` string (`draft`, `active`, `closed`), `nextReportDue` string (ISO date; `9999-12-31` when no report is scheduled), `schemaVersion` integer, `payload` any | `by-status-due`: partition `status`, range `nextReportDue` | payload: funder, title, amount, currency, period start and end, source page id, created and updated |
+| `grant` | `grantId` (UUID v4) | `grantId` string, `status` string (`draft`, `active`, `closed`), `nextReportDue` string (ISO date; `9999-12-31` when no report is scheduled), `schemaVersion` integer, `payload` any | `by-status-due`: partition `status`, range `nextReportDue` | payload: funder, title, amount, currency, period start and end, source page id, created and updated, optional `health` (`status`, `reasons`, `computedAt`; saved by `getGrantStatus` so the list needs no Jira calls) |
 | `obligation` | `obligationId` (UUID v4) | `obligationId` string, `grantId` string, `kind` string (`deliverable`, `indicator`, `report`, `restriction`), `dueDate` string (optional), `createdAt` string, `schemaVersion` integer, `payload` any | `by-grant`: partition `grantId`, range `createdAt` | payload: title, description, target, unit, window start, `restrictionText` |
 | `link` | `linkId` (UUID v4) | `linkId` string, `grantId` string, `obligationId` string, `createdAt` string, `schemaVersion` integer, `payload` any | `by-obligation`: partition `obligationId`, range `createdAt` | payload: `type` (`issue`, `epic`, `jql`), value, label |
 | `reportrun` | `reportRunId` (UUID v4) | `reportRunId` string, `grantId` string, `createdAt` string, `schemaVersion` integer, `payload` any | `by-grant`: partition `grantId`, range `createdAt` | payload: period, status, confluence page id and url, citation count, gaps count |
@@ -145,7 +145,7 @@ Action inputs may be wrong (the model extracts them), so authorisation never dep
 
 ### 2. Link work and compute status
 
-UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads obligations and links (storage port), asks the Jira port for issues per link with a bounded JQL (`project in (...)` or key list), pages with `nextPageToken` up to `MAX_JIRA_PAGES`, requests only needed fields, and marks `truncated`. The domain computes progress and health. Nothing is cached in MVP; if needed, cache a computed status with a short TTL.
+UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads obligations and links (storage port), asks the Jira port for issues per link with a bounded JQL (`project in (...)` or key list), pages with `nextPageToken` up to `MAX_JIRA_PAGES`, requests only needed fields, and marks `truncated`. The domain computes progress and health. The overall health is saved on the grant payload (`health`, additive and optional, so no migration or `schemaVersion` bump); `listGrants` returns it and rows refresh themselves on demand.
 
 ### 3. Draft and publish a report
 

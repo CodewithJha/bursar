@@ -51,6 +51,18 @@ describe('grantService', () => {
     expect(grant.payload.updatedAt).toBe('2026-06-15T12:00:00.000Z');
   });
 
+  it('keeps the saved health summary when a grant is edited', async () => {
+    const health = {
+      status: 'at_risk' as const,
+      reasons: [],
+      computedAt: '2026-06-01T00:00:00.000Z',
+    };
+    const base = makeGrant();
+    await ctx.storage.put(ENTITIES.grant, { ...base, payload: { ...base.payload, health } });
+    const grant = await ctx.grants.saveGrant({ ...fields, grantId: IDS.grant });
+    expect(grant.payload.health).toEqual(health);
+  });
+
   it('refuses to update a grant that does not exist', async () => {
     await expect(ctx.grants.saveGrant({ ...fields, grantId: IDS.grant })).rejects.toMatchObject({
       code: ERROR_CODES.notFound,
