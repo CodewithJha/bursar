@@ -14,6 +14,8 @@ resources:
 permissions:
   scopes:
     - storage:app
+    - read:jira-work
+    - read:page:confluence
 app:
   # Placeholder: `npm exec forge -- register Bursar` replaces this id (see docs/DEPLOYMENT.md).
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

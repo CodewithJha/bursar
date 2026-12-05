@@ -7,6 +7,7 @@ import { ENTITIES, INDEXES } from '../config/keys';
 import { grantSchema, linkSchema, obligationSchema, reportRunSchema } from '../contracts';
 
 const manifestSchema = z.object({
+  permissions: z.object({ scopes: z.array(z.string()) }),
   modules: z.object({ function: z.array(z.object({ key: z.string(), handler: z.string() })) }),
   app: z.object({
     storage: z.object({
@@ -74,6 +75,15 @@ describe('manifest.yml agrees with src/config/keys.ts', () => {
       for (const attribute of [...index.partition, ...index.range])
         expect(attributes).toHaveProperty(attribute);
     }
+  });
+
+  it('requests only the scopes the adapters need, and no external egress', () => {
+    expect([...manifest.permissions.scopes].sort()).toEqual([
+      'read:jira-work',
+      'read:page:confluence',
+      'storage:app',
+    ]);
+    expect(manifest.permissions).not.toHaveProperty('external');
   });
 
   it('points every function handler at an export of src/index.ts', async () => {
