@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TWG_PAGE_SIZE } from '../../config/constants';
 import { WARNINGS } from '../../config/messages';
 import { httpResponse, noSleep, queuedSender } from '../../testing/fakes/http';
+import { createLogger } from '../../observability/logger';
 import { silentLogger } from '../../testing/fakes/ports';
 import { createTwgAdapter } from './twgAdapter';
 
@@ -84,6 +85,28 @@ describe('createTwgAdapter', () => {
     const result = await adapter.findRelated({ cloudId: 'cloud', projectIds: ['1'] });
     expect(result.items).toHaveLength(1);
     expect(result.warnings).toEqual([WARNINGS.twgIncomplete]);
+  });
+
+  it('logs the platform errors when a response has errors and no usable connection', async () => {
+    const lines: string[] = [];
+    const sender = queuedSender<Args>(
+      httpResponse(200, { data: {}, errors: [{ message: 'bad operation name' }] }),
+    );
+    const adapter = createTwgAdapter({
+      send: sender.send,
+      config: { twgMaxPages: 1 },
+      logger: createLogger('warn', 'test', (line) => lines.push(line)),
+      sleep: noSleep,
+    });
+    const result = await adapter.findRelated({ cloudId: 'cloud', projectIds: ['1'] });
+    expect(result.warnings).toEqual([WARNINGS.twgIncomplete]);
+    expect(lines.map((line): unknown => JSON.parse(line))).toEqual([
+      expect.objectContaining({
+        event: 'twg.spaceWorkItems.errors',
+        count: 1,
+        message: 'bad operation name',
+      }),
+    ]);
   });
 
   it('returns the other queries when one fails, and drops nodes of an unexpected shape', async () => {

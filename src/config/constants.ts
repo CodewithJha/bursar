@@ -92,6 +92,11 @@ export const HTTP_STATUS = {
 /** Teamwork Graph curated queries return at most this many items per page. */
 export const TWG_PAGE_SIZE = 25;
 
+/** Teamwork Graph requires every operation named `[company]_[operation]` (company >= 3, operation >= 4 chars, <= 100 in total). */
+export const TWG_OPERATION_COMPANY = 'bursar';
+export const TWG_OPERATION_NAME = /^[A-Za-z0-9]{3,}_[A-Za-z0-9]{4,}$/;
+export const TWG_OPERATION_NAME_MAX = 100;
+
 /** Kinds of related item the Related context panel can show. */
 export const RELATED_KINDS = ['page', 'person', 'issue'] as const;
 

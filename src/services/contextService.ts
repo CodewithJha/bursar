@@ -48,13 +48,6 @@ export function createContextService({
       const projectIds = lookups.flatMap((lookup) =>
         lookup.status === 'fulfilled' && lookup.value ? [lookup.value] : [],
       );
-      lookups.forEach((lookup, index) => {
-        if (lookup.status === 'rejected')
-          logger.info('context.debug.lookup_rejected', {
-            index,
-            reason: lookup.reason instanceof Error ? lookup.reason.message : String(lookup.reason),
-          });
-      });
       const failedLookups = lookups.some((lookup) => lookup.status === 'rejected');
       const { sourcePageId } = grant.payload;
       const found = await graph.findRelated({
