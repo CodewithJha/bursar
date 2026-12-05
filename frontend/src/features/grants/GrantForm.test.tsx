@@ -74,6 +74,24 @@ describe('GrantForm', () => {
     });
   });
 
+  it('sends the award-letter page id when given and keeps it when editing', async () => {
+    const grant = makeGrant({ payload: { ...makeGrant().payload, sourcePageId: '555' } });
+    mockResolvers({ saveGrant: () => ok(grant) });
+    const { unmount } = render(<GrantForm onSaved={vi.fn()} onCancel={vi.fn()} />);
+    fill();
+    fireEvent.change(screen.getByLabelText(labels.sourcePageId), { target: { value: '777' } });
+    await userEvent.click(screen.getByRole('button', { name: copy.form.save }));
+    await waitFor(() => {
+      expect(invoke).toHaveBeenCalledWith(
+        'saveGrant',
+        expect.objectContaining({ sourcePageId: '777' }),
+      );
+    });
+    unmount();
+    render(<GrantForm grant={grant} onSaved={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByLabelText(labels.sourcePageId)).toHaveValue('555');
+  });
+
   it('prefills an existing grant and keeps its id', async () => {
     const grant = makeGrant();
     mockResolvers({ saveGrant: () => ok(grant) });

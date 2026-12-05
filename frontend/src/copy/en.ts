@@ -96,7 +96,7 @@ export const copy = {
         ? `${title}: ${String(completed)} completed, no target stated.`
         : `${title}: ${String(completed)} completed of a target of ${String(target)}.`,
     needsSourcePage:
-      'This grant has no award-letter page, so there is nowhere to publish. Create the grant from an award letter with the agent.',
+      'This grant has no award-letter page, so there is nowhere to publish. Add the award-letter page id by editing the grant.',
     publish: 'Publish to Confluence',
     publishing: 'Publishing…',
     published: (citations: number, gaps: number) =>
@@ -137,6 +137,7 @@ export const copy = {
       currency: 'Enter a three-letter currency code, such as GBP.',
       periodStart: 'Enter a valid start date.',
       periodEnd: 'Enter an end date that is not before the start date.',
+      sourcePageId: 'Enter a valid Confluence page id, or leave it blank.',
       kind: 'Choose a kind.',
       dueDate: 'Enter a valid due date.',
       target: 'Enter a target of zero or more.',
@@ -158,6 +159,9 @@ export const copy = {
       currencyHelp: 'Three-letter code.',
       periodStart: 'Period starts',
       periodEnd: 'Period ends',
+      sourcePageId: 'Award letter page id (optional)',
+      sourcePageIdHelp:
+        'The Confluence page id from the page URL. Reports are published beside it.',
     },
     obligation: {
       heading: 'Add obligation',

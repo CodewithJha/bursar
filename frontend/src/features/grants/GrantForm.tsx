@@ -29,6 +29,7 @@ export function GrantForm({ grant, onSaved, onCancel }: Props): React.JSX.Elemen
       currency: payload?.currency ?? '',
       periodStart: payload?.periodStart ?? '',
       periodEnd: payload?.periodEnd ?? '',
+      sourcePageId: payload?.sourcePageId ?? '',
     },
     schema: saveGrantInputSchema,
     toInput: (values): unknown => {
@@ -39,7 +40,6 @@ export function GrantForm({ grant, onSaved, onCancel }: Props): React.JSX.Elemen
         currency,
         amountMinor: CURRENCY_CODE.test(currency) ? toMinor(amount, currency, locale) : amount,
         grantId: grant?.grantId,
-        sourcePageId: payload?.sourcePageId,
       });
     },
     save: async (input) => (await request('saveGrant', input)).data,
@@ -69,6 +69,15 @@ export function GrantForm({ grant, onSaved, onCancel }: Props): React.JSX.Elemen
       </Field>
       <Field label={labels.periodEnd} error={form.errors.periodEnd}>
         {(a) => <input {...a} {...form.input('periodEnd')} type="date" />}
+      </Field>
+      <Field
+        label={labels.sourcePageId}
+        helper={labels.sourcePageIdHelp}
+        error={form.errors.sourcePageId}
+      >
+        {(a) => (
+          <input {...a} {...form.input('sourcePageId')} inputMode="numeric" autoComplete="off" />
+        )}
       </Field>
     </FormFrame>
   );
