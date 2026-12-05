@@ -46,6 +46,8 @@ export const MIGRATION_LOCK_TTL_SECONDS = 60;
 export const GRANT_STATUSES = ['draft', 'active', 'closed'] as const;
 export const OBLIGATION_KINDS = ['deliverable', 'indicator', 'report', 'restriction'] as const;
 export const LINK_TYPES = ['issue', 'epic', 'jql'] as const;
+/** Length of the YYYY-MM-DDTHH:mm prefix of an ISO timestamp, used to keep report page titles unique. */
+export const ISO_MINUTE_LENGTH = 16;
 export const REPORT_RUN_STATUSES = ['published', 'failed'] as const;
 
 /** Input bounds in characters (or items) applied at every boundary. */
@@ -61,6 +63,8 @@ export const LIMITS = {
   maxObligationsPerGrant: 100,
   maxLinksPerObligation: 20,
   cursorChars: 500,
+  /** Size of the narrative an agent may submit for a report. */
+  maxNarrativeChars: 20_000,
 } as const;
 
 /** Stored in nextReportDue when a grant has no report scheduled: index range attributes must always be present, and this sorts last. */

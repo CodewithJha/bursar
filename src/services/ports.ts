@@ -1,4 +1,5 @@
 import type { ENTITIES } from '../config/keys';
+import type { EvidencePack } from '../domain/evidence';
 import type { Grant, Link, Obligation, ReportRun, SchemaMeta } from '../contracts';
 
 export type { Logger } from '../observability/logger';
@@ -60,8 +61,23 @@ export type JiraPort = {
 
 export type ConfluencePage = { title: string; text: string; truncated: boolean };
 
+/** A report to publish; the adapter owns the page markup. */
+export type ReportPage = {
+  /** The award-letter page; the report becomes its child, in the same space. */
+  parentPageId: string;
+  title: string;
+  narrative: string;
+  pack: EvidencePack;
+  /** True when some Jira work could not be loaded; the page says so. */
+  incomplete: boolean;
+};
+
 export type ConfluencePort = {
   getPageText(pageId: string): Promise<ConfluencePage>;
+};
+
+export type PublisherPort = {
+  createReportPage(page: ReportPage): Promise<{ id: string; url: string }>;
 };
 
 export type RelatedItem = { id: string; type: string; title: string; url: string };

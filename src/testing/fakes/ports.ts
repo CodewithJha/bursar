@@ -1,6 +1,8 @@
 import { createLogger } from '../../observability/logger';
 import type {
   ClockPort,
+  PublisherPort,
+  ReportPage,
   IdPort,
   JiraIssue,
   JiraPort,
@@ -47,3 +49,16 @@ export const issue = (key: string, overrides: Partial<JiraIssue> = {}): JiraIssu
   isBlocked: false,
   ...overrides,
 });
+
+/** Records the report pages it is asked to create; page ids count up from 1001. */
+export function fakePublisher(): PublisherPort & { pages: ReportPage[] } {
+  const pages: ReportPage[] = [];
+  return {
+    pages,
+    createReportPage: (page) => {
+      pages.push(page);
+      const id = String(1000 + pages.length);
+      return Promise.resolve({ id, url: `https://example.atlassian.net/wiki/pages/${id}` });
+    },
+  };
+}

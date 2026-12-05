@@ -12,6 +12,28 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ERROR_CODES.internal]: 'Something went wrong. Try again.',
 };
 
+/** Text written into published report pages and the default narrative. */
+export const REPORT_TEXT = {
+  title: (grant: string, start: string, end: string, stamp: string): string =>
+    `${grant}: report for ${start} to ${end} (${stamp})`,
+  nothingCompleted: 'No issues were completed in this period.',
+  completedLine: (title: string, count: number, keys: readonly string[]): string =>
+    `${title}: ${String(count)} completed ${keys.map((key) => `[${key}]`).join(' ')}.`,
+  headings: { narrative: 'Summary', evidence: 'Evidence', gaps: 'Gaps' },
+  evidenceColumns: {
+    obligation: 'Obligation',
+    target: 'Target',
+    completed: 'Completed',
+    issues: 'Issues',
+  },
+  noGaps: 'Every obligation has completed work that meets its target.',
+  gapLine: (title: string, completed: number, target: number | undefined): string =>
+    target === undefined
+      ? `${title}: ${String(completed)} completed, no target stated.`
+      : `${title}: ${String(completed)} completed of a target of ${String(target)}.`,
+  incomplete: 'Some linked Jira work could not be loaded, so counts here may be understated.',
+} as const;
+
 /** Non-fatal notices returned in the envelope's warnings. */
 export const WARNINGS = {
   jiraTruncated: 'Some linked Jira work was not loaded, so progress may be understated.',

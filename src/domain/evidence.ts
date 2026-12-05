@@ -11,8 +11,8 @@ export interface EvidenceItem {
   obligationId: string;
   title: string;
   kind: Obligation['kind'];
-  target: number | undefined;
-  unit: string | undefined;
+  target?: number | undefined;
+  unit?: string | undefined;
   completed: { key: string; summary: string }[];
 }
 
@@ -20,7 +20,7 @@ export interface EvidenceGap {
   obligationId: string;
   title: string;
   completed: number;
-  target: number | undefined;
+  target?: number | undefined;
 }
 
 export interface EvidencePack {
