@@ -72,6 +72,40 @@ export const copy = {
     unlink: 'Unlink',
     unlinkFor: (value: string) => `Unlink ${value}`,
   },
+  report: {
+    heading: 'Report',
+    intro:
+      'Pick a period to see the issues completed in it. Publishing writes a Confluence page next to the award letter, with a link for every issue it cites.',
+    periodStart: 'Period starts',
+    periodEnd: 'Period ends',
+    build: 'Build evidence pack',
+    building: 'Reading Jira…',
+    previewHeading: 'Evidence pack',
+    columns: {
+      obligation: 'Obligation',
+      target: 'Target',
+      completed: 'Completed',
+      issues: 'Issues',
+    },
+    noItems: 'This grant has no deliverables or indicators yet, so there is nothing to report.',
+    noIssues: 'None',
+    gapsHeading: 'Gaps',
+    noGaps: 'No gaps in this period.',
+    gap: (title: string, completed: number, target: number | undefined) =>
+      target === undefined
+        ? `${title}: ${String(completed)} completed, no target stated.`
+        : `${title}: ${String(completed)} completed of a target of ${String(target)}.`,
+    needsSourcePage:
+      'This grant has no award-letter page, so there is nowhere to publish. Create the grant from an award letter with the agent.',
+    publish: 'Publish to Confluence',
+    publishing: 'Publishing…',
+    published: (citations: number, gaps: number) =>
+      `Published with ${String(citations)} cited issues and ${String(gaps)} gaps.`,
+    openPage: 'Open the report page',
+    rejectedLead: 'Not published.',
+    rejected: 'These sentences cite an issue outside the pack, or state a figure without one:',
+    note: 'Note:',
+  },
   reasons: {
     no_linked_work: () => 'No Jira work is linked, so progress cannot be measured.',
     all_work_done: () => 'All linked work is done.',
