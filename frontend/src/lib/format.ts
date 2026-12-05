@@ -22,6 +22,7 @@ export function minorDigits(currency: string, locale: string): number {
 }
 
 const BASE = 10;
+const ISO_DATE_CHARS = 10;
 
 export function formatMoney(amountMinor: number, currency: string, locale: string): string {
   const major = amountMinor / BASE ** minorDigits(currency, locale);
@@ -31,6 +32,11 @@ export function formatMoney(amountMinor: number, currency: string, locale: strin
 /** Converts what a person types (major units, such as 1250.50) to integer minor units. */
 export function toMinor(major: number, currency: string, locale: string): number {
   return Math.round(major * BASE ** minorDigits(currency, locale));
+}
+
+/** Today's date in UTC as an ISO date, the same form the contracts use. */
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, ISO_DATE_CHARS);
 }
 
 export function formatPercent(ratio: number, locale: string): string {

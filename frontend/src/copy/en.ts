@@ -115,6 +115,16 @@ export const copy = {
     rejected: 'These sentences cite an issue outside the pack, or state a figure without one:',
     note: 'Note:',
   },
+  scenes: {
+    folio: (active: number, attention: number, hidden: number) =>
+      `${String(active)} active grants, ${String(attention)} at risk or overdue.${
+        hidden > 0 ? ` ${String(hidden)} more are in the list.` : ''
+      } Slab thickness shows award size.`,
+    rail: (dated: number, attention: number, today: string) =>
+      `${String(dated)} obligations with a due date, ${String(attention)} at risk or overdue. Pegs sit at due dates and grow with progress. Today is ${today}.`,
+    seal: (gaps: number, published: boolean) =>
+      `${String(gaps)} evidence gaps. ${published ? 'Published.' : 'Not published yet.'}`,
+  },
   reasons: {
     no_linked_work: () => 'No Jira work is linked, so progress cannot be measured.',
     all_work_done: () => 'All linked work is done.',

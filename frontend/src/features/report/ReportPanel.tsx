@@ -11,6 +11,7 @@ import { Callout } from '../../design/Callout';
 import { Field } from '../../design/Field';
 import { request } from '../../lib/api';
 import { errorText } from '../../lib/errors';
+import { EvidenceSeal } from '../../three/EvidenceSeal';
 import { validate, type FieldErrors } from '../../lib/form';
 import './report.css';
 
@@ -200,6 +201,12 @@ export function ReportPanel({ grant }: Props): React.JSX.Element {
         <Callout tone="error" lead={copy.form.errorLead}>
           {failure}
         </Callout>
+      ) : null}
+      {built ? (
+        <EvidenceSeal
+          gaps={built.pack.pack.gaps.length}
+          published={outcome !== null && outcome.status !== 'rejected'}
+        />
       ) : null}
       {built ? <PackPreview built={built} /> : null}
       {built && !payload.sourcePageId ? <p className="helper">{text.needsSourcePage}</p> : null}

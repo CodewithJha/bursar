@@ -7,6 +7,7 @@ import { request } from '../../lib/api';
 import { GRANT_FILTERS, type GrantFilter } from '../../lib/constants';
 import { formatDate } from '../../lib/format';
 import { useLocale } from '../../lib/locale';
+import { FolioStack } from '../../three/FolioStack';
 import './grants.css';
 
 type Props = {
@@ -88,6 +89,7 @@ export function GrantList({
           {copy.grants.add}
         </button>
       </div>
+      <FolioStack grants={grants} onSelect={onSelect} />
       <div className="grant-filters" role="group" aria-label={copy.grants.filterLabel}>
         {(Object.keys(GRANT_FILTERS) as GrantFilter[]).map((key) => (
           <button

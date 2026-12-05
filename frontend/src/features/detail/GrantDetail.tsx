@@ -9,6 +9,7 @@ import { errorText } from '../../lib/errors';
 import { formatDate, formatMoney, formatPercent } from '../../lib/format';
 import { useLocale } from '../../lib/locale';
 import { useAsync } from '../../lib/useAsync';
+import { ObligationRail } from '../../three/ObligationRail';
 import { RelatedContext } from '../context/RelatedContext';
 import { ReportPanel } from '../report/ReportPanel';
 import { LinkForm } from './LinkForm';
@@ -184,6 +185,8 @@ export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): Rea
           {actionError}
         </Callout>
       ) : null}
+
+      <ObligationRail grant={grant} obligations={obligations} health={health} />
 
       <section className="stack" aria-label={copy.detail.statusHeading}>
         <h2>{copy.detail.statusHeading}</h2>
