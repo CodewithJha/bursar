@@ -36,6 +36,9 @@ jobs:
       - run: forge install --upgrade --site "$FORGE_SITE" --product jira -e staging --non-interactive
         env:
           FORGE_SITE: ${{ vars.FORGE_SITE }}
+      - run: forge install --upgrade --site "$FORGE_SITE" --product confluence -e staging --non-interactive
+        env:
+          FORGE_SITE: ${{ vars.FORGE_SITE }}
 
   production:
     needs: staging
