@@ -95,6 +95,24 @@ export const JIRA = {
   blockedByInward: 'is blocked by',
 } as const;
 
+/** Storage-format (XHTML) tags that end a line of text. */
+export const BLOCK_TAG_PATTERN = /<\/?(?:p|br|li|tr|h[1-6]|div|ul|ol|table)\b[^>]*>/gi;
+export const ANY_TAG_PATTERN = /<[^>]*>/g;
+export const CDATA_MARKER_PATTERN = /<!\[CDATA\[|\]\]>/g;
+export const NUMERIC_ENTITY_PATTERN = /&#(x[0-9a-f]+|\d+);/gi;
+export const NAMED_ENTITY_PATTERN = /&(amp|lt|gt|quot|apos|nbsp);/g;
+export const NAMED_ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+} as const;
+export const HEX_RADIX = 16;
+export const DECIMAL_RADIX = 10;
+export const MAX_CODE_POINT = 0x10ffff;
+
 export const PROGRESS_MODES = ['count', 'points'] as const;
 
 export const MS_PER_DAY = 86_400_000;
