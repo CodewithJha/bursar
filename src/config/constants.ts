@@ -80,3 +80,13 @@ export const HEALTH_REASONS = {
   reportDueSoon: 'report_due_soon',
   onSchedule: 'on_schedule',
 } as const;
+
+/** Obligation kinds that appear in an evidence pack. */
+export const EVIDENCE_KINDS = ['deliverable', 'indicator'] as const;
+
+/** Citation token such as [RLT-12]; capture group 1 is the issue key. Build a fresh global RegExp from it per use. */
+export const CITATION_KEY_PATTERN = '\\[([A-Z][A-Z0-9]*-\\d+)\\]';
+export const FIGURE_PATTERN = /\d/;
+/** Markdown list or heading prefix stripped before a line is split into sentences. */
+export const LINE_PREFIX_PATTERN = /^\s*(?:#{1,6}|[-*]|\d+[.)])\s+/;
+export const SENTENCE_BOUNDARY_PATTERN = /(?<=[.!?])\s+/;
