@@ -55,7 +55,7 @@ Configuration lives in Forge environment variables, never in code. See [docs/DEP
 
 ### Install from a link
 
-Installation link: `TODO(developer console, Distribution page)`. Installers must be site admins.
+Installation link: [Install Bursar (Jira + Confluence)](https://developer.atlassian.com/console/install/3f7f60be-2ff5-43aa-84bd-c1262c263249?signature=AYABeJ2OctcZFPrsOXrbjlxJIw4AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBilfJ8lDHm%2F8eD3j7kAFylgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9QL9FLh96JzoQCFwIBEIA7t7kPK15nQey4jrBZePjldlDapnBxEUlZJsVqE823hJ93nb88Vsg04P6crdP3VeAZcS2N8o1jCMnwJiwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFFBmGYYD5BjLZIP5fCZ0oDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkqJqHPjMvVZbsuQzAgEQgDtkoMRnt2atQuM0A4cldU9HviGHXsJ8aynVSCx97HDByeOcbf5X7iD5631ltDeL7jsnbfxGOWe5ZTNmDAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARHiA3TiCawr0XDgfbzFhpUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwQCieB2D7EoV8HtbcCARCAO9LMqa%2BerzEd2O8ezN%2BW8WPt%2BjmOZrj0BsAoOhyBkKCZS4uvR5%2BQ74sLdzxtKRHzBTsp8HPsm9LrDAL%2FAgAAAAAMAAAQAAAAAAAAAAAAAAAAAC0dcVBA2n7HEHGe5sVvA%2B3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIO1arOxFBG8AqQb8p1uJ1uYAnp3LL1%2BRQ1woEneu71jEaufojPv3hi32apXK1WeW4texCtw4SdKxu19hCzrWvkJ0Q%3D&product=jira&product=confluence). Installers must be site admins.
 
 ## Screenshots
 
@@ -71,8 +71,8 @@ Demo video: `TODO(YouTube link)`
 | Docs set | Done |
 | Code (phases 0 to 8) | Done; `npm run check` green |
 | Hardening and CI (phase 9) | Scopes audited, deploy workflow added (manual trigger only) |
-| Staging and production release | Pending |
-| Install link | Pending |
+| Staging and production release | Done: `v1.0.0` deployed to staging and production |
+| Install link | Live (production, shared) |
 | Submission | Due **Dec 23, 2026, 01:30 AM IST** (Dec 22, 12:00 pm PST). Target submitting by Dec 21 |
 
 ## License
