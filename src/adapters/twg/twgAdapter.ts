@@ -87,7 +87,10 @@ export function createTwgAdapter({ send, config, logger, sleep }: Deps): GraphPo
           { sleep, logger, event: `twg.${name}` },
         );
         const body = responseSchema.parse(await response.json());
-        const connection = connectionSchema.safeParse(body.data?.[query.field]);
+        const field = body.data?.[query.field];
+        if ((field === null || field === undefined) && !body.errors?.length)
+          return { items, incomplete: false };
+        const connection = connectionSchema.safeParse(field);
         if (!connection.success) return { items, incomplete: true };
         items.push(
           ...(connection.data.edges ?? []).flatMap(({ node }) => mappers[name](node) ?? []),

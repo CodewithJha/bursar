@@ -97,6 +97,12 @@ describe('createTwgAdapter', () => {
     expect(result.warnings).toEqual([WARNINGS.twgIncomplete]);
   });
 
+  it('treats a null connection without errors as an empty result, not incomplete', async () => {
+    const { adapter } = setup(1, httpResponse(200, { data: { jiraSpaceWorkItems: null } }));
+    const result = await adapter.findRelated({ cloudId: 'cloud', projectIds: ['1'] });
+    expect(result).toEqual({ items: [], warnings: [] });
+  });
+
   it('flags incomplete when data is null or malformed', async () => {
     const { adapter } = setup(1, httpResponse(200, { data: null, errors: [{}] }));
     const result = await adapter.findRelated({ cloudId: 'cloud', projectIds: ['1'] });
