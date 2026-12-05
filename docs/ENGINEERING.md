@@ -91,7 +91,8 @@ Rules: write the test with the code; fix a bug by adding a failing test first; t
 | `npm run test:coverage` | Vitest with coverage thresholds |
 | `npm run build:frontend` | Vite build into `frontend/dist` |
 | `npm run forge:lint` | `forge lint` |
-| `npm run check` | format:check, lint, typecheck, test, build:frontend, forge:lint. **Must pass before every commit that touches code** |
+| `npm run check` | format:check, lint, typecheck, test, build:frontend. **Must pass before every commit that touches code.** Excludes `forge:lint` because it needs Atlassian credentials |
+| `npm run check:full` | `check` + `forge:lint`. Required before every deploy; becomes the commit gate once credentials exist |
 
 ## 9. Git and review workflow
 
