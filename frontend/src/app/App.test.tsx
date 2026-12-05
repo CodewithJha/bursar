@@ -41,6 +41,40 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: copy.grants.retry })).toBeInTheDocument();
   });
 
+  it('shows closed grants only under the Closed filter', async () => {
+    const closed = makeGrant({
+      grantId: IDS.grant2,
+      status: 'closed',
+      payload: { ...makeGrant().payload, title: 'Winter Reading 2024' },
+    });
+    const asked: string[] = [];
+    mockResolvers({
+      listGrants: (payload) => {
+        const { status } = payload as { status: string };
+        asked.push(status);
+        return page(status === 'closed' ? [closed] : status === 'active' ? [makeGrant()] : []);
+      },
+      getGrant: () => ok(makeDetail()),
+      getGrantStatus: () => ok(makeHealth()),
+    });
+    render(<App />);
+    await screen.findByRole('button', { name: /^Reading Together 2026/ });
+    expect([...asked].sort()).toEqual(['active', 'draft']);
+    expect(screen.queryByText('Winter Reading 2024')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: copy.grants.filters.closed }));
+    expect(await screen.findByRole('button', { name: /^Winter Reading 2024/ })).toBeInTheDocument();
+    expect(asked.at(-1)).toBe('closed');
+    expect(
+      screen.queryByRole('button', { name: /^Reading Together 2026/ }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: copy.grants.filters.open }));
+    expect(
+      await screen.findByRole('button', { name: /^Reading Together 2026/ }),
+    ).toBeInTheDocument();
+  });
+
   it('lists grants with status, opens the first and selects another on click', async () => {
     const other = makeGrant({
       grantId: '1b4e28ba-2fa1-4d3b-a3f5-9e4d5c6b7a80',

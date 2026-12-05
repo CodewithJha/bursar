@@ -7,18 +7,21 @@ import { GrantForm } from '../features/grants/GrantForm';
 import { GrantList } from '../features/grants/GrantList';
 import { Onboarding } from '../features/onboarding/Onboarding';
 import { request } from '../lib/api';
-import { DEFAULT_LOCALE, LIST_LIMIT } from '../lib/constants';
+import {
+  DEFAULT_FILTER,
+  DEFAULT_LOCALE,
+  GRANT_FILTERS,
+  LIST_LIMIT,
+  type GrantFilter,
+} from '../lib/constants';
 import { LocaleContext, loadLocale } from '../lib/locale';
 import { initTheme } from '../lib/theme';
 import { useAsync } from '../lib/useAsync';
 import { Shell } from './Shell';
 
-/** New grants are drafts, so the list asks for both drafts and active grants. */
-async function loadGrants(): Promise<{ data: Grant[]; warnings: string[] }> {
+async function loadGrants(filter: GrantFilter): Promise<{ data: Grant[]; warnings: string[] }> {
   const pages = await Promise.all(
-    (['active', 'draft'] as const).map((status) =>
-      request('listGrants', { status, limit: LIST_LIMIT }),
-    ),
+    GRANT_FILTERS[filter].map((status) => request('listGrants', { status, limit: LIST_LIMIT })),
   );
   return {
     data: pages.flatMap((page) => page.data.items),
@@ -33,7 +36,8 @@ export function App(): React.JSX.Element {
   const [version, setVersion] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
-  const [grants, reloadGrants] = useAsync(loadGrants, [version]);
+  const [filter, setFilter] = useState<GrantFilter>(DEFAULT_FILTER);
+  const [grants, reloadGrants] = useAsync(() => loadGrants(filter), [version, filter]);
 
   useEffect(() => {
     void initTheme();
@@ -74,6 +78,8 @@ export function App(): React.JSX.Element {
     ) : (
       <GrantList
         grants={list}
+        filter={filter}
+        onFilter={setFilter}
         selectedId={selectedId}
         onSelect={(id) => {
           setSelectedId(id);

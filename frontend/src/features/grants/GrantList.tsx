@@ -4,12 +4,15 @@ import { copy } from '../../copy/en';
 import { PlusIcon } from '../../design/icons';
 import { StatusMark } from '../../design/StatusMark';
 import { request } from '../../lib/api';
+import { GRANT_FILTERS, type GrantFilter } from '../../lib/constants';
 import { formatDate } from '../../lib/format';
 import { useLocale } from '../../lib/locale';
 import './grants.css';
 
 type Props = {
   grants: Grant[];
+  filter: GrantFilter;
+  onFilter: (filter: GrantFilter) => void;
   selectedId: string | null;
   onSelect: (grantId: string) => void;
   onAdd: () => void;
@@ -68,7 +71,14 @@ function RowStatus({ grant }: { grant: Grant }): React.JSX.Element {
 }
 
 /** The rail's grant list. Each row is a real button, so the list is fully keyboard operable. */
-export function GrantList({ grants, selectedId, onSelect, onAdd }: Props): React.JSX.Element {
+export function GrantList({
+  grants,
+  filter,
+  onFilter,
+  selectedId,
+  onSelect,
+  onAdd,
+}: Props): React.JSX.Element {
   return (
     <>
       <div className="rail-head">
@@ -78,6 +88,24 @@ export function GrantList({ grants, selectedId, onSelect, onAdd }: Props): React
           {copy.grants.add}
         </button>
       </div>
+      <div className="grant-filters" role="group" aria-label={copy.grants.filterLabel}>
+        {(Object.keys(GRANT_FILTERS) as GrantFilter[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className="button button-tertiary"
+            aria-pressed={key === filter}
+            onClick={() => {
+              onFilter(key);
+            }}
+          >
+            {copy.grants.filters[key]}
+          </button>
+        ))}
+      </div>
+      {grants.length === 0 && filter === 'closed' && (
+        <p className="helper">{copy.grants.emptyClosed}</p>
+      )}
       <ul className="grant-list">
         {grants.map((grant) => (
           <li key={grant.grantId} className="grant-item">

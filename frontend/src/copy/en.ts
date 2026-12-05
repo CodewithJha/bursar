@@ -16,6 +16,9 @@ export const copy = {
   grants: {
     add: 'Add grant',
     draft: 'Draft',
+    filterLabel: 'Show grants',
+    filters: { open: 'Open', closed: 'Closed' },
+    emptyClosed: 'No closed grants.',
     notChecked: 'Status not checked yet',
     checkedOn: (date: string) => `Checked ${date}`,
     refresh: 'Refresh status',
