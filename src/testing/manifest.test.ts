@@ -31,6 +31,11 @@ const manifestSchema = z.object({
     ),
   }),
   app: z.object({
+    rovo: z.object({
+      tag: z.string().max(8),
+      description: z.string().max(100),
+      keywords: z.array(z.string()),
+    }),
     storage: z.object({
       entities: z.array(
         z.object({
@@ -62,6 +67,11 @@ const schemas = {
 };
 
 describe('manifest.yml agrees with src/config/keys.ts', () => {
+  it('declares app.rovo metadata within the platform limits', () => {
+    const { keywords } = manifest.app.rovo;
+    expect(keywords.join('').length).toBeLessThanOrEqual(50);
+  });
+
   it('declares exactly the entities named in ENTITIES', () => {
     expect([...entities.keys()].sort()).toEqual(Object.values(ENTITIES).sort());
   });

@@ -161,6 +161,14 @@ permissions:
     - read:page:confluence
     - write:page:confluence
 app:
+  rovo:
+    tag: bursar
+    description: Grant compliance for nonprofits - award obligations, status and cited reports
+    keywords:
+      - grants
+      - compliance
+      - reports
+      - funders
   id: ari:cloud:ecosystem::app/3f7f60be-2ff5-43aa-84bd-c1262c263249
   runtime:
     name: nodejs24.x
