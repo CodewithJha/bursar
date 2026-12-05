@@ -133,6 +133,10 @@ npm view @react-three/fiber peerDependencies
 
 Platform facts to re-read before submission: runtime list (`/platform/forge/runtime-reference/`), `rovo:mcp` and `app.rovo` (`/platform/forge/manifest-reference/`), pricing (`/platform/forge/forge-platform-pricing/`).
 
+## Spike B (build) result
+
+Decision: PASS (2026-12-05). `forge deploy -e development --non-interactive` bundles nested TypeScript under `src/` and accepts the `resource:` agent prompt on the stub `rovo:agent` (no manifest error). Forge's ts-loader reads the root `tsconfig.json` and emits nothing when `noEmit` is set, so `noEmit` is not in `tsconfig.base.json`; `npm run typecheck` passes `--noEmit` on the command line instead.
+
 ## Unverified items
 
 | Item | Why unverified | How to resolve |
