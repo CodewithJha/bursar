@@ -29,8 +29,6 @@ export const FOLIO = {
   tab: { size: [0.3, 0.12, 0.7], overhang: 0.1, sink: 0.06 },
   settleDrop: 1,
   groundMargin: 1,
-  /** A report counts as due soon, and gets a tab, within this many days (or when late). */
-  tabDays: 30,
   size: { width: 264, height: 176 },
 } as const;
 

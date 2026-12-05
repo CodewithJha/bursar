@@ -232,8 +232,9 @@ describe('resolvers', () => {
         featureTwg: DEFAULTS.featureTwg,
         featureScheduler: DEFAULTS.featureScheduler,
         featureDemoSeed: DEFAULTS.featureDemoSeed,
+        reportLeadDays: DEFAULTS.reportLeadDays,
       },
     });
-    expect(Object.keys((result as unknown as { data: object }).data)).toHaveLength(3);
+    expect(Object.keys((result as unknown as { data: object }).data)).toHaveLength(4);
   });
 });

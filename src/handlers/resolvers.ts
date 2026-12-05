@@ -33,8 +33,10 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
   return {
     [RESOLVERS.ping]: () => Promise.resolve(ping()),
     [RESOLVERS.getPublicConfig]: guarded(() => {
-      const { featureTwg, featureScheduler, featureDemoSeed } = build().config;
-      return Promise.resolve(success({ featureTwg, featureScheduler, featureDemoSeed }));
+      const { featureTwg, featureScheduler, featureDemoSeed, reportLeadDays } = build().config;
+      return Promise.resolve(
+        success({ featureTwg, featureScheduler, featureDemoSeed, reportLeadDays }),
+      );
     }),
     [RESOLVERS.listGrants]: endpoint('listGrants', async ({ grants }, input) => {
       const page = await grants.listGrants(input);

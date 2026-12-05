@@ -5,6 +5,7 @@ export const publicConfigSchema = z.object({
   featureTwg: z.boolean(),
   featureScheduler: z.boolean(),
   featureDemoSeed: z.boolean(),
+  reportLeadDays: z.number().int().min(0),
 });
 
 export type PublicConfig = z.infer<typeof publicConfigSchema>;

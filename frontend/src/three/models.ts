@@ -28,8 +28,8 @@ const ground = (key: string, size: Vec3, y: number): Part => ({
   opacity: GROUND_OPACITY,
 });
 
-/** One slab per grant, shingled front to back; thickness is the award size relative to the largest shown. */
-export function folioParts(grants: Grant[], today: string): Part[] {
+/** One slab per grant, shingled front to back; thickness is the award size relative to the largest shown. A report due within `leadDays` (or late) gets a tab. */
+export function folioParts(grants: Grant[], today: string, leadDays: number): Part[] {
   const shown = grants.slice(0, FOLIO.max);
   const largest = Math.max(...shown.map((grant) => grant.payload.amountMinor), 1);
   const { width, depth, thickness, markInset, markSize, tab, settleDrop } = FOLIO;
@@ -83,7 +83,7 @@ export function folioParts(grants: Grant[], today: string): Part[] {
         color,
       },
     );
-    if (dayOf(grant.nextReportDue) - dayOf(today) <= FOLIO.tabDays) {
+    if (dayOf(grant.nextReportDue) - dayOf(today) <= leadDays) {
       parts.push({
         ...common,
         ...settle([width * HALF + tab.overhang, top - tab.sink, z]),

@@ -5,6 +5,7 @@ import { FOLIO, SEAL } from './layout';
 import { folioParts, railParts, sealParts } from './models';
 
 const today = '2026-05-01';
+const leadDays = 14;
 const grantAt = (n: number, amountMinor: number, nextReportDue = '9999-12-31') =>
   makeGrant({
     grantId: `00000000-0000-4000-8000-00000000000${String(n)}`,
@@ -14,12 +15,12 @@ const grantAt = (n: number, amountMinor: number, nextReportDue = '9999-12-31') =
 
 describe('folioParts', () => {
   it('draws no slab for no grants', () => {
-    expect(folioParts([], today)).toEqual([]);
+    expect(folioParts([], today, leadDays)).toEqual([]);
   });
 
   it('caps slabs at the maximum and buckets thickness by award size', () => {
     const grants = Array.from({ length: 9 }, (_, i) => grantAt(i, (i + 1) * 100));
-    const parts = folioParts(grants, today);
+    const parts = folioParts(grants, today, leadDays);
     expect(new Set(parts.filter((p) => p.id).map((p) => p.id)).size).toBe(FOLIO.max);
     const body = (n: number) => parts.find((p) => p.key.endsWith(`${String(n)}-body`));
     expect(body(0)?.size[1]).toBe(FOLIO.thickness[0]);
@@ -27,10 +28,13 @@ describe('folioParts', () => {
   });
 
   it('adds a tab only for a report due within the lead time or late', () => {
-    const soon = grantAt(1, 100, '2026-05-20');
+    const soon = grantAt(1, 100, '2026-05-15');
+    const beyond = grantAt(4, 100, '2026-05-16');
     const late = grantAt(2, 100, '2026-04-01');
     const far = grantAt(3, 100, '2026-12-31');
-    const tabs = folioParts([soon, late, far], today).filter((p) => p.key.endsWith('-tab'));
+    const tabs = folioParts([soon, late, far, beyond], today, leadDays).filter((p) =>
+      p.key.endsWith('-tab'),
+    );
     expect(tabs.map((p) => p.id)).toEqual([soon.grantId, late.grantId]);
   });
 
@@ -43,7 +47,7 @@ describe('folioParts', () => {
         health: { status: 'overdue', reasons: [], computedAt: '2026-05-01T00:00:00.000Z' },
       },
     };
-    const shapes = folioParts(grants, today)
+    const shapes = folioParts(grants, today, leadDays)
       .filter((p) => p.kind === 'mark')
       .map((p) => p.shape);
     expect(shapes).toEqual(['square', 'ring']);
@@ -90,7 +94,7 @@ describe('sealParts', () => {
 
 describe('frame', () => {
   it('fits the parts inside the box', () => {
-    const parts = folioParts([grantAt(1, 1), grantAt(2, 2)], today);
+    const parts = folioParts([grantAt(1, 1), grantAt(2, 2)], today, leadDays);
     expect(frame(parts, FOLIO.size).zoom).toBeGreaterThan(0);
     expect(frame([], FOLIO.size).zoom).toBe(1);
   });

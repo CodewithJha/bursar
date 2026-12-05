@@ -15,7 +15,12 @@ describe('request', () => {
   it('returns data and warnings from a success envelope', async () => {
     mockInvoke.mockResolvedValue({
       ok: true,
-      data: { featureTwg: true, featureScheduler: false, featureDemoSeed: false },
+      data: {
+        featureTwg: true,
+        featureScheduler: false,
+        featureDemoSeed: false,
+        reportLeadDays: 14,
+      },
       warnings: ['careful'],
     });
     const result = await request('getPublicConfig');
