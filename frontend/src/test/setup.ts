@@ -7,6 +7,10 @@ vi.stubGlobal('matchMedia', (query: string) => ({
   matches: false,
   media: query,
   addEventListener: () => undefined,
+  removeEventListener: () => undefined,
 }));
+
+// jsdom has no WebGL, so the scenes take their CSS path; stub getContext to keep jsdom quiet.
+HTMLCanvasElement.prototype.getContext = () => null;
 
 afterEach(cleanup);

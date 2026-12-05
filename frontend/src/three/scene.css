@@ -1,0 +1,97 @@
+.scene {
+  margin: 0;
+}
+
+.scene-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.scene-stage[data-selectable='true'][data-hovering='true'] {
+  cursor: pointer;
+}
+
+.scene-label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-page);
+  color: var(--ink-900);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  pointer-events: none;
+}
+
+.scene-caption {
+  margin-top: var(--space-2);
+}
+
+.c3-world,
+.c3-part {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.c3-part {
+  transition: transform var(--motion-fast) var(--ease-out);
+  animation-duration: var(--settle);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: backwards;
+}
+
+@keyframes c3-settle {
+  from {
+    transform: var(--from);
+  }
+}
+
+.c3-face {
+  position: absolute;
+  background: var(--c);
+  opacity: var(--o, 1);
+  backface-visibility: hidden;
+}
+
+.c3-front {
+  filter: brightness(0.72);
+}
+
+.c3-right {
+  filter: brightness(0.82);
+}
+
+.c3-round {
+  border-radius: 50%;
+}
+
+.c3-mark.c3-circle {
+  border-radius: 50%;
+}
+
+.c3-mark.c3-diamond {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.c3-mark.c3-triangle {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.c3-mark.c3-ring {
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-part {
+    transition: none;
+    animation: none;
+  }
+}
