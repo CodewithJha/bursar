@@ -277,3 +277,36 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--reading-width);
+  color: var(--ink-600);
+}
+
+.reading-rule {
+  display: block;
+  height: 1px;
+  background: var(--ink-500);
+  transform-origin: left;
+  animation: reading-advance var(--reading-duration) steps(6, end) forwards;
+}
+
+@keyframes reading-advance {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-rule {
+    transform: scaleX(0.5);
+    animation: none;
+  }
+}

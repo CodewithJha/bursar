@@ -95,6 +95,8 @@
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-slow: 320ms;
+  --reading-width: 192px;
+  --reading-duration: 6s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Grant } from '../../../src/contracts';
 import { copy } from '../copy/en';
 import { Callout } from '../design/Callout';
+import { Reading } from '../design/Reading';
 import { GrantDetail } from '../features/detail/GrantDetail';
 import { GrantForm } from '../features/grants/GrantForm';
 import { GrantList } from '../features/grants/GrantList';
@@ -62,7 +63,7 @@ export function App(): React.JSX.Element {
 
   const rail =
     grants.status === 'loading' ? (
-      <p role="status">{copy.shell.loading}</p>
+      <Reading />
     ) : grants.status === 'error' ? (
       <Callout
         tone="error"
@@ -94,7 +95,7 @@ export function App(): React.JSX.Element {
   const closeForm = (): void => {
     setEditing(null);
   };
-  let detail: React.ReactNode = <p role="status">{copy.shell.loading}</p>;
+  let detail: React.ReactNode = <Reading />;
   if (editing !== null) {
     detail = (
       <GrantForm

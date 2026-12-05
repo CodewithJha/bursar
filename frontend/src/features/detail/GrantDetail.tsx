@@ -3,6 +3,7 @@ import type { Grant, GrantDetail as Detail, GrantHealth } from '../../../../src/
 import { copy } from '../../copy/en';
 import { Callout } from '../../design/Callout';
 import { PlusIcon } from '../../design/icons';
+import { Reading } from '../../design/Reading';
 import { StatusMark } from '../../design/StatusMark';
 import { request } from '../../lib/api';
 import { errorText } from '../../lib/errors';
@@ -49,7 +50,7 @@ export function GrantDetail({ grantId, version, onEdit, onChanged }: Props): Rea
   const obligationsId = useId();
   const linksId = useId();
 
-  if (state.status === 'loading') return <p role="status">{copy.shell.loading}</p>;
+  if (state.status === 'loading') return <Reading />;
   if (state.status === 'error') {
     return (
       <Callout

@@ -123,7 +123,7 @@ export function railParts(
       kind: 'box',
       pos: [0, thickness / 2, 0],
       size: [length, thickness, depth],
-      color: 'surface-sunken',
+      color: 'surface-raised',
     },
   ];
   for (const obligation of obligations) {
