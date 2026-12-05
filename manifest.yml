@@ -12,7 +12,8 @@ resources:
   - key: frontend
     path: frontend/dist
 permissions:
-  scopes: []
+  scopes:
+    - storage:app
 app:
   # Placeholder: `npm exec forge -- register Bursar` replaces this id (see docs/DEPLOYMENT.md).
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
@@ -20,6 +21,55 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  storage:
+    entities:
+      - name: grant
+        attributes:
+          grantId: { type: string }
+          status: { type: string }
+          nextReportDue: { type: string }
+          schemaVersion: { type: integer }
+          payload: { type: any }
+        indexes:
+          - name: by-status-due
+            partition: [status]
+            range: [nextReportDue]
+      - name: obligation
+        attributes:
+          obligationId: { type: string }
+          grantId: { type: string }
+          kind: { type: string }
+          dueDate: { type: string }
+          createdAt: { type: string }
+          schemaVersion: { type: integer }
+          payload: { type: any }
+        indexes:
+          - name: by-grant
+            partition: [grantId]
+            range: [createdAt]
+      - name: link
+        attributes:
+          linkId: { type: string }
+          grantId: { type: string }
+          obligationId: { type: string }
+          createdAt: { type: string }
+          schemaVersion: { type: integer }
+          payload: { type: any }
+        indexes:
+          - name: by-obligation
+            partition: [obligationId]
+            range: [createdAt]
+      - name: reportrun
+        attributes:
+          reportRunId: { type: string }
+          grantId: { type: string }
+          createdAt: { type: string }
+          schemaVersion: { type: integer }
+          payload: { type: any }
+        indexes:
+          - name: by-grant
+            partition: [grantId]
+            range: [createdAt]
   compatibility:
     jira:
       required: true
