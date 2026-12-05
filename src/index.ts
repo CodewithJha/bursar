@@ -1,2 +1,2 @@
 // Re-exports the handlers named in manifest.yml. No logic here.
-export {};
+export { handler } from './handlers/resolvers';

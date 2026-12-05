@@ -26,7 +26,7 @@ Usage in all environments counts toward the free monthly allowance. Sandbox usag
 ## First-time setup
 
 ```bash
-forge register Bursar                       # writes app.id into manifest.yml (verify; alternative: forge create in a scratch folder and copy the id)
+forge register Bursar                       # replaces the placeholder app.id in manifest.yml (all-zero UUID) with the real one; commit the result
 npm ci && npm ci --prefix frontend
 npm run build:frontend                      # the resource path must exist before deploy
 forge deploy                                # development
@@ -101,6 +101,8 @@ Notes:
 6. Check `forge logs -e <env>` in development or staging for errors (not available in production).
 
 ## CI/CD with GitHub Actions
+
+`forge lint` needs Atlassian credentials (without them it fails with `Not logged in. Run forge login, or set the FORGE_EMAIL and FORGE_API_TOKEN environment variables`), and in non-interactive shells it also needs `forge settings set usage-analytics <true|false>`. CI has no credentials yet, so its `forge lint` step stays non-blocking; add the `FORGE_*` secrets below, then remove `continue-on-error`.
 
 CI (`.github/workflows/ci.yml`) runs on every push and pull request: install, format check, lint, typecheck, tests, frontend build, `forge lint`. Steps are guarded so the workflow is green before code exists. Action versions verified 2026-12-05: `actions/checkout@v7`, `actions/setup-node@v7`.
 

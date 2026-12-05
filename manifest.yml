@@ -1,0 +1,27 @@
+modules:
+  jira:globalPage:
+    - key: bursar-global-page
+      title: Bursar
+      resource: frontend
+      resolver:
+        function: resolver
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: frontend
+    path: frontend/dist
+permissions:
+  scopes: []
+app:
+  # Placeholder: `npm exec forge -- register Bursar` replaces this id (see docs/DEPLOYMENT.md).
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
