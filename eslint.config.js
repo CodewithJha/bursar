@@ -36,8 +36,21 @@ export default tseslint.config(
       'src/config/constants.ts',
       '**/vitest.config.ts',
       'frontend/src/lib/constants.ts',
+      'frontend/src/three/layout.ts',
     ],
     rules: { 'no-magic-numbers': 'off', '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        process: 'readonly',
+        console: 'readonly',
+        HTMLCanvasElement: 'readonly',
+      },
+    },
+    rules: { 'no-console': 'off' },
   },
   // Layer and Forge import rules from docs/ARCHITECTURE.md; later blocks replace earlier ones per file.
   layer(['src/**/*.ts'], [api, kvs, resolver], 'Forge packages are reached through adapters'),
