@@ -143,11 +143,13 @@ Settings are Forge environment variables with safe defaults; see [docs/CONFIGURA
 
 ## Screenshots
 
-| Grant list | Grant detail | Report pack | Published report |
-|---|---|---|---|
-| Active grants with status, next report date and the Folio Stack | Obligations, linked work and the Obligation Rail | Evidence per deliverable with the Evidence Seal | The Confluence page with citations and a Gaps section |
+**Grant overview.** The grant list with the Folio Stack, and a grant's status, Obligation Rail and obligations.
 
-<!-- Images live in docs/screenshots/ and are added here as a table row of ![alt](docs/screenshots/name.png) -->
+![Bursar grant overview with an overdue grant and its obligations](docs/screenshots/grant-overview.png)
+
+**Obligations and reporting.** Obligation status, the report period picker for the evidence pack, Teamwork Graph related context and linked Jira work.
+
+![Bursar obligations, report section, related context and linked work](docs/screenshots/obligations-and-report.png)
 
 ## Project structure
 
