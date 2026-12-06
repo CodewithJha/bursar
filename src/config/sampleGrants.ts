@@ -54,8 +54,8 @@ export const SAMPLE_GRANTS: readonly SampleGrant[] = [
     title: 'Evening Study Hubs',
     amountMinor: 2_500_000,
     currency: 'GBP',
-    startInDays: -300,
-    endInDays: 65,
+    startInDays: -370,
+    endInDays: -5,
     obligations: [
       {
         kind: 'deliverable',
@@ -64,11 +64,11 @@ export const SAMPLE_GRANTS: readonly SampleGrant[] = [
         target: 3,
         unit: 'hubs',
       },
-      { kind: 'report', title: 'Mid-year report', dueInDays: -20 },
+      { kind: 'report', title: 'Final report', dueInDays: 25 },
       {
         kind: 'indicator',
         title: 'Students attending each month',
-        dueInDays: 20,
+        dueInDays: -10,
         target: 120,
         unit: 'students',
       },

@@ -55,7 +55,8 @@ describe('sampleService', () => {
     for (const grant of items) expect(grant.payload.health).toBeDefined();
     const byTitle = (title: string) => items.find((g) => g.payload.title === title);
     expect(byTitle('Winter Warm Rooms')?.payload.health?.status).toBe('overdue');
-    expect(byTitle('Evening Study Hubs')?.payload.health?.status).toBe('unlinked');
+    expect(byTitle('Evening Study Hubs')?.payload.health?.status).toBe('overdue');
+    expect(byTitle('Neighbourhood Reading Coaches')?.payload.health?.status).toBe('unlinked');
     expect(searchLinkedIssues).not.toHaveBeenCalled();
   });
 
