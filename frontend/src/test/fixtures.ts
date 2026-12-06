@@ -47,7 +47,7 @@ export const makeDetail = (): GrantDetail => ({
       obligationId: IDS.obligation,
       createdAt: stamp,
       schemaVersion: 1,
-      payload: { type: 'epic', value: 'RLT-1' },
+      payload: { type: 'epic', value: 'PROJ-1' },
     },
   ],
 });

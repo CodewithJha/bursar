@@ -76,7 +76,7 @@ describe('LinkForm', () => {
       />,
     );
     await userEvent.selectOptions(screen.getByLabelText(labels.type), 'jql');
-    await userEvent.type(screen.getByLabelText(labels.value), 'project = RLT');
+    await userEvent.type(screen.getByLabelText(labels.value), 'project = PROJ');
     await save();
     await waitFor(() => {
       expect(onSaved).toHaveBeenCalled();
@@ -84,7 +84,7 @@ describe('LinkForm', () => {
     expect(invoke).toHaveBeenCalledWith('linkWork', {
       obligationId: IDS.obligation,
       type: 'jql',
-      value: 'project = RLT',
+      value: 'project = PROJ',
       grantId: IDS.grant,
     });
   });

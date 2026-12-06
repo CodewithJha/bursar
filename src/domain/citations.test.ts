@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { extractCitations, validateCitations } from './citations';
 
-const pack = { allowedKeys: ['RLT-1', 'RLT-2'] };
+const pack = { allowedKeys: ['PROJ-1', 'PROJ-2'] };
 
 describe('extractCitations', () => {
   it.each([
     ['empty text', '', []],
     ['no citations', 'We trained coaches.', []],
-    ['one', 'Trained 12 coaches [RLT-1].', ['RLT-1']],
-    ['unique, in first-seen order', 'A [RLT-2] B [RLT-1] C [RLT-2].', ['RLT-2', 'RLT-1']],
-    ['adjacent tokens', '[RLT-1][RLT-2]', ['RLT-1', 'RLT-2']],
+    ['one', 'Trained 12 coaches [PROJ-1].', ['PROJ-1']],
+    ['unique, in first-seen order', 'A [PROJ-2] B [PROJ-1] C [PROJ-2].', ['PROJ-2', 'PROJ-1']],
+    ['adjacent tokens', '[PROJ-1][PROJ-2]', ['PROJ-1', 'PROJ-2']],
     ['alphanumeric project key', 'See [AB2-30].', ['AB2-30']],
-    ['malformed tokens ignored', '[rlt-1] [RLT-] [RLT 1] RLT-1 [1-1]', []],
+    ['malformed tokens ignored', '[rlt-1] [PROJ-] [PROJ 1] PROJ-1 [1-1]', []],
   ])('%s', (_name, text, expected) => {
     expect(extractCitations(text)).toEqual(expected);
   });
 
   it('gives the same result on repeated calls (no regex state leak)', () => {
-    const text = 'x [RLT-1] y';
+    const text = 'x [PROJ-1] y';
     expect(extractCitations(text)).toEqual(extractCitations(text));
   });
 });
@@ -26,8 +26,8 @@ describe('validateCitations', () => {
   const cases: [string, string, boolean, object[]][] = [
     ['empty text is valid', '', true, []],
     ['prose without figures needs no citation', 'The programme went well.', true, []],
-    ['figure with an allowed citation', 'Trained 12 coaches [RLT-1].', true, []],
-    ['citation without a figure', 'Coaches were trained [RLT-2].', true, []],
+    ['figure with an allowed citation', 'Trained 12 coaches [PROJ-1].', true, []],
+    ['citation without a figure', 'Coaches were trained [PROJ-2].', true, []],
     [
       'figure without citation',
       'Trained 12 coaches.',
@@ -36,33 +36,33 @@ describe('validateCitations', () => {
     ],
     [
       'unknown key',
-      'Trained 12 coaches [RLT-99].',
+      'Trained 12 coaches [PROJ-99].',
       false,
       [
         {
-          sentence: 'Trained 12 coaches [RLT-99].',
+          sentence: 'Trained 12 coaches [PROJ-99].',
           reason: 'unknown_citation',
-          unknownKeys: ['RLT-99'],
+          unknownKeys: ['PROJ-99'],
         },
       ],
     ],
     [
       'one unknown among known keys',
-      'Trained coaches [RLT-1][RLT-7].',
+      'Trained coaches [PROJ-1][PROJ-7].',
       false,
-      [{ reason: 'unknown_citation', unknownKeys: ['RLT-7'] }],
+      [{ reason: 'unknown_citation', unknownKeys: ['PROJ-7'] }],
     ],
     [
       'a full stop inside a quoted title does not split the sentence',
-      'Finished "3. Phase one" with 4 sessions [RLT-1]. Reached 5 pupils.',
+      'Finished "3. Phase one" with 4 sessions [PROJ-1]. Reached 5 pupils.',
       false,
       [{ sentence: 'Reached 5 pupils.', reason: 'missing_citation' }],
     ],
-    ['digits inside the citation do not count as a figure', 'Work finished [RLT-1].', true, []],
-    ['decimal figures stay in one sentence', 'Spend was 3.5 percent of budget [RLT-2].', true, []],
+    ['digits inside the citation do not count as a figure', 'Work finished [PROJ-1].', true, []],
+    ['decimal figures stay in one sentence', 'Spend was 3.5 percent of budget [PROJ-2].', true, []],
     [
       'heading with a number is exempt',
-      '## 2026 summary\n1. Trained 12 coaches [RLT-1].',
+      '## 2026 summary\n1. Trained 12 coaches [PROJ-1].',
       true,
       [],
     ],
@@ -81,19 +81,19 @@ describe('validateCitations', () => {
     ],
     [
       'list markers are stripped',
-      '1. Trained 12 coaches [RLT-1].\n- Held 3 events.',
+      '1. Trained 12 coaches [PROJ-1].\n- Held 3 events.',
       false,
       [{ sentence: 'Held 3 events.', reason: 'missing_citation' }],
     ],
     [
       'only the offending sentence is rejected',
-      'Trained 12 coaches [RLT-1]. Reached 300 children. Great work!',
+      'Trained 12 coaches [PROJ-1]. Reached 300 children. Great work!',
       false,
       [{ sentence: 'Reached 300 children.', reason: 'missing_citation' }],
     ],
     [
       'citation after the full stop is a separate, uncited sentence',
-      'Trained 12 coaches. [RLT-1]',
+      'Trained 12 coaches. [PROJ-1]',
       false,
       [{ sentence: 'Trained 12 coaches.', reason: 'missing_citation' }],
     ],
@@ -107,11 +107,11 @@ describe('validateCitations', () => {
   });
 
   it('rejects every citation when the pack allows none', () => {
-    expect(validateCitations('Done [RLT-1].', { allowedKeys: [] }).valid).toBe(false);
+    expect(validateCitations('Done [PROJ-1].', { allowedKeys: [] }).valid).toBe(false);
   });
 
   it('is deterministic', () => {
-    const text = 'Trained 12 coaches. Done [RLT-9].';
+    const text = 'Trained 12 coaches. Done [PROJ-9].';
     expect(validateCitations(text, pack)).toEqual(validateCitations(text, pack));
   });
 });

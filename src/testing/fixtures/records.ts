@@ -3,7 +3,7 @@ import type { Grant, Link, Obligation, ReportRun } from '../../contracts';
 
 export const STAMP = '2026-01-15T10:00:00.000Z';
 
-/** Fictional NGO "Riverside Literacy Trust"; ids are fixed so tests are deterministic. */
+/** Fictional nonprofit records; ids are fixed so tests are deterministic. */
 export const IDS = {
   grant: '3f2b8c1e-5a4d-4e7b-9c3a-1d2e3f4a5b6c',
   grant2: '7d1e9a52-0c3b-4f68-a2d4-5b6c7d8e9f01',
@@ -53,7 +53,7 @@ export function makeLink(overrides: Partial<Link> = {}): Link {
     obligationId: IDS.obligation,
     createdAt: STAMP,
     schemaVersion: SCHEMA_VERSION,
-    payload: { type: 'epic', value: 'RLT-1' },
+    payload: { type: 'epic', value: 'PROJ-1' },
     ...overrides,
   };
 }

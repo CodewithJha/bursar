@@ -1,9 +1,9 @@
 import type { WorkItem } from '../../domain/types';
 
-/** Fictional Riverside Literacy Trust issues. */
+/** Fictional Jira issues. */
 export function makeWork(overrides: Partial<WorkItem> = {}): WorkItem {
   return {
-    key: 'RLT-1',
+    key: 'PROJ-1',
     summary: 'Recruit volunteer reading coaches',
     done: false,
     blocked: false,

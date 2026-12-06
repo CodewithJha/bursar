@@ -19,7 +19,7 @@ const connection = (field: string, nodes: unknown[], next?: string): unknown => 
 
 const page = { id: 'ari:p1', title: 'Budget', webUrl: 'https://x/wiki/p1' };
 const person = { id: 'ari:u1', name: 'Asha Rao' };
-const work = { id: 'ari:i1', key: 'RLT-1', summary: 'Train coaches', webUrl: 'https://x/RLT-1' };
+const work = { id: 'ari:i1', key: 'PROJ-1', summary: 'Train coaches', webUrl: 'https://x/PROJ-1' };
 const target = { cloudId: 'cloud', pageId: '77', projectIds: ['10001'] };
 
 function setup(maxPages: number, ...queue: Parameters<typeof queuedSender<Args>>) {
@@ -46,7 +46,7 @@ describe('createTwgAdapter', () => {
     expect(result.items).toEqual([
       { id: 'ari:p1', kind: 'page', title: 'Budget', url: 'https://x/wiki/p1' },
       { id: 'ari:u1', kind: 'person', title: 'Asha Rao' },
-      { id: 'ari:i1', kind: 'issue', title: 'RLT-1 Train coaches', url: 'https://x/RLT-1' },
+      { id: 'ari:i1', kind: 'issue', title: 'PROJ-1 Train coaches', url: 'https://x/PROJ-1' },
     ]);
     expect(calls.map(([, variables]) => variables)).toEqual([
       { id: 'ari:cloud:confluence:cloud:page/77', first: TWG_PAGE_SIZE, after: undefined },

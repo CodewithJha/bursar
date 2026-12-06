@@ -14,7 +14,7 @@ const linkFields = z.object({
 /** Issue and epic links hold a key, so a malformed one is rejected when saved, not when status loads. */
 const keyedLink = (link: z.infer<typeof linkFields>): boolean =>
   link.type === 'jql' || ISSUE_KEY_PATTERN.test(link.value);
-const keyedLinkMessage = { message: 'value must be an issue key such as RLT-12', path: ['value'] };
+const keyedLinkMessage = { message: 'value must be an issue key such as PROJ-12', path: ['value'] };
 
 const linkPayloadSchema = linkFields.refine(keyedLink, keyedLinkMessage);
 

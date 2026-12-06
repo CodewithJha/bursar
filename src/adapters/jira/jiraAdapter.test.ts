@@ -13,7 +13,7 @@ import {
 import { createJiraAdapter, type JiraSearchBody } from './jiraAdapter';
 
 const logger = createLogger('error', 'test', () => undefined);
-const epic = { type: 'epic', value: 'RLT-1' } as const;
+const epic = { type: 'epic', value: 'PROJ-1' } as const;
 
 function setup(...queue: Parameters<typeof queuedSender<[JiraSearchBody]>>) {
   const sender = queuedSender<[JiraSearchBody]>(...queue);
@@ -35,7 +35,7 @@ describe('createJiraAdapter', () => {
     expect(result).toMatchObject({ truncated: false, pages: 1 });
     expect(result.issues).toEqual([
       {
-        key: 'RLT-1',
+        key: 'PROJ-1',
         summary: 'Recruit volunteer reading coaches',
         isDone: true,
         isBlocked: false,
@@ -43,11 +43,11 @@ describe('createJiraAdapter', () => {
         dueDate: '2026-03-01',
         resolvedAt: '2026-02-20T09:30:00.000+0000',
       },
-      { key: 'RLT-2', summary: 'Train coaches', isDone: false, isBlocked: true },
-      { key: 'RLT-3', summary: 'Order books', isDone: false, isBlocked: false },
+      { key: 'PROJ-2', summary: 'Train coaches', isDone: false, isBlocked: true },
+      { key: 'PROJ-3', summary: 'Order books', isDone: false, isBlocked: false },
     ]);
     expect(calls[0]?.[0]).toEqual({
-      jql: 'parent = "RLT-1"',
+      jql: 'parent = "PROJ-1"',
       fields: [
         'summary',
         'status',
@@ -73,7 +73,7 @@ describe('createJiraAdapter', () => {
       httpResponse(200, jiraPage([JIRA_UNBLOCKED_ISSUE])),
     );
     const result = await adapter.searchLinkedIssues(epic, 5);
-    expect(result.issues.map((issue) => issue.key)).toEqual(['RLT-1', 'RLT-3']);
+    expect(result.issues.map((issue) => issue.key)).toEqual(['PROJ-1', 'PROJ-3']);
     expect(result).toMatchObject({ truncated: false, pages: 2 });
     expect(calls[1]?.[0].nextPageToken).toBe('tok-2');
   });
@@ -89,7 +89,7 @@ describe('createJiraAdapter', () => {
   });
 
   it('rejects an unexpected response shape', async () => {
-    const { adapter } = setup(httpResponse(200, { issues: [{ key: 'RLT-1' }] }));
+    const { adapter } = setup(httpResponse(200, { issues: [{ key: 'PROJ-1' }] }));
     await expect(adapter.searchLinkedIssues(epic, 5)).rejects.toMatchObject({
       code: ERROR_CODES.upstreamFailed,
     });

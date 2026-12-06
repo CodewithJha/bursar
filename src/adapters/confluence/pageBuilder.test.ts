@@ -14,18 +14,18 @@ const pack: EvidencePack = {
       target: 3,
       unit: 'coaches',
       completed: [
-        { key: 'RLT-1', summary: 'Run session' },
-        { key: 'RLT-2', summary: 'Mentor' },
+        { key: 'PROJ-1', summary: 'Run session' },
+        { key: 'PROJ-2', summary: 'Mentor' },
       ],
     },
   ],
   gaps: [{ obligationId: 'o1', title: 'Train coaches', completed: 2, target: 3 }],
-  allowedKeys: ['RLT-1', 'RLT-2'],
+  allowedKeys: ['PROJ-1', 'PROJ-2'],
 };
 const page = (overrides: Partial<ReportPage> = {}): ReportPage => ({
   parentPageId: '1',
   title: 't',
-  narrative: 'Trained 2 coaches [RLT-1] [RLT-2].',
+  narrative: 'Trained 2 coaches [PROJ-1] [PROJ-2].',
   pack,
   incomplete: false,
   ...overrides,
@@ -52,12 +52,12 @@ describe('buildReportBody', () => {
   });
 
   it('turns each citation in the narrative into an issue link', () => {
-    expect(body).toContain(`<p>Trained 2 coaches ${macro('RLT-1')} ${macro('RLT-2')}.</p>`);
+    expect(body).toContain(`<p>Trained 2 coaches ${macro('PROJ-1')} ${macro('PROJ-2')}.</p>`);
   });
 
   it('lists the completed issues of each obligation with links in the evidence table', () => {
     expect(body).toContain(
-      `<tr><td>Train coaches</td><td>3 coaches</td><td>2</td><td>${macro('RLT-1')} Run session<br />${macro('RLT-2')} Mentor</td></tr>`,
+      `<tr><td>Train coaches</td><td>3 coaches</td><td>2</td><td>${macro('PROJ-1')} Run session<br />${macro('PROJ-2')} Mentor</td></tr>`,
     );
   });
 
@@ -90,18 +90,18 @@ describe('buildReportBody', () => {
 
   it('renders headings below the section level and groups list items', () => {
     const out = buildReportBody(
-      page({ narrative: '# Results\n- Trained 1 coach [RLT-1].\n- Mentored 1 [RLT-2].\nDone.' }),
+      page({ narrative: '# Results\n- Trained 1 coach [PROJ-1].\n- Mentored 1 [PROJ-2].\nDone.' }),
     );
     expect(out).toContain('<h3>Results</h3><ul><li>Trained 1 coach');
     expect(out).toContain('</li></ul><p>Done.</p>');
-    expect(out).toContain(`<li>Mentored 1 ${macro('RLT-2')}.</li>`);
+    expect(out).toContain(`<li>Mentored 1 ${macro('PROJ-2')}.</li>`);
   });
 
   it('escapes narrative, titles and issue summaries so no markup gets through', () => {
     const evil = '<script>alert(1)</script> & "q"';
     const out = buildReportBody(
       page({
-        narrative: `# ${evil}\n${evil} [RLT-1]`,
+        narrative: `# ${evil}\n${evil} [PROJ-1]`,
         pack: {
           ...pack,
           items: [
@@ -111,7 +111,7 @@ describe('buildReportBody', () => {
               kind: 'deliverable',
               unit: '<b>',
               target: 1,
-              completed: [{ key: 'RLT-1', summary: evil }],
+              completed: [{ key: 'PROJ-1', summary: evil }],
             },
           ],
           gaps: [{ obligationId: 'o1', title: evil, completed: 0, target: 1 }],

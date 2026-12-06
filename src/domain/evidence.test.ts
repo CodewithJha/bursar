@@ -23,12 +23,12 @@ describe('buildEvidencePack period filtering', () => {
     ['on end', '2026-06-30', 1],
     ['day after end', '2026-07-01', 0],
   ])('%s', (_name, completedOn, count) => {
-    expect(pack([doneWork('RLT-1', completedOn)]).items[0]?.completed).toHaveLength(count);
+    expect(pack([doneWork('PROJ-1', completedOn)]).items[0]?.completed).toHaveLength(count);
   });
 
   it.each([
-    ['not done', makeWork({ key: 'RLT-1', completedOn: '2026-03-01' })],
-    ['done without a completion date', makeWork({ key: 'RLT-1', done: true })],
+    ['not done', makeWork({ key: 'PROJ-1', completedOn: '2026-03-01' })],
+    ['done without a completion date', makeWork({ key: 'PROJ-1', done: true })],
   ])('excludes work that is %s', (_name, work) => {
     const result = pack([work]);
     expect(result.items[0]?.completed).toEqual([]);
@@ -38,7 +38,7 @@ describe('buildEvidencePack period filtering', () => {
 
 describe('buildEvidencePack gaps', () => {
   const issues = (n: number): WorkItem[] =>
-    Array.from({ length: n }, (_, i) => doneWork(`RLT-${String(i + 1)}`, '2026-02-01'));
+    Array.from({ length: n }, (_, i) => doneWork(`PROJ-${String(i + 1)}`, '2026-02-01'));
 
   it.each([
     ['target missed', coaches, 2, [{ completed: 2, target: 40 }]],
@@ -75,17 +75,17 @@ describe('buildEvidencePack shape', () => {
     const result = buildEvidencePack(
       [coaches, indicator],
       {
-        [IDS.obligation]: [doneWork('RLT-9', '2026-02-01'), doneWork('RLT-2', '2026-02-01')],
-        [IDS.obligation2]: [doneWork('RLT-2', '2026-02-01'), doneWork('RLT-5', '2026-02-01')],
+        [IDS.obligation]: [doneWork('PROJ-9', '2026-02-01'), doneWork('PROJ-2', '2026-02-01')],
+        [IDS.obligation2]: [doneWork('PROJ-2', '2026-02-01'), doneWork('PROJ-5', '2026-02-01')],
       },
       period,
     );
-    expect(result.allowedKeys).toEqual(['RLT-2', 'RLT-5', 'RLT-9']);
-    expect(result.items[0]?.completed.map((c) => c.key)).toEqual(['RLT-9', 'RLT-2']);
+    expect(result.allowedKeys).toEqual(['PROJ-2', 'PROJ-5', 'PROJ-9']);
+    expect(result.items[0]?.completed.map((c) => c.key)).toEqual(['PROJ-9', 'PROJ-2']);
   });
 
   it('is deterministic and does not mutate input', () => {
-    const work = { [IDS.obligation]: [doneWork('RLT-1', '2026-02-01')] };
+    const work = { [IDS.obligation]: [doneWork('PROJ-1', '2026-02-01')] };
     const snapshot = structuredClone(work);
     expect(buildEvidencePack([coaches], work, period)).toEqual(
       buildEvidencePack([coaches], work, period),

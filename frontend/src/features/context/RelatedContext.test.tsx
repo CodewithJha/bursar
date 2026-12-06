@@ -13,7 +13,7 @@ const text = copy.related;
 const items = [
   { id: 'p1', kind: 'page', title: 'Budget', url: 'https://x/wiki/p1' },
   { id: 'u1', kind: 'person', title: 'Asha Rao' },
-  { id: 'i1', kind: 'issue', title: 'RLT-1 Train coaches', url: 'https://x/RLT-1' },
+  { id: 'i1', kind: 'issue', title: 'PROJ-1 Train coaches', url: 'https://x/PROJ-1' },
 ];
 
 describe('RelatedContext', () => {

@@ -29,7 +29,7 @@ async function seed(storage: ReturnType<typeof createMemoryStorage>) {
     makeLink({
       linkId: IDS.link2,
       createdAt: '2026-01-16T10:00:00.000Z',
-      payload: { type: 'issue', value: 'RLT-9' },
+      payload: { type: 'issue', value: 'PROJ-9' },
     }),
   );
 }
@@ -43,14 +43,14 @@ describe('statusService', () => {
 
   it('computes progress and health from linked work, deduplicating across links', async () => {
     const jira = fakeJira({
-      'RLT-1': {
+      'PROJ-1': {
         issues: [
-          issue('RLT-2', { isDone: true, resolvedAt: '2026-05-01T08:00:00.000Z' }),
-          issue('RLT-3'),
+          issue('PROJ-2', { isDone: true, resolvedAt: '2026-05-01T08:00:00.000Z' }),
+          issue('PROJ-3'),
         ],
       },
-      'RLT-9': {
-        issues: [issue('RLT-3', { isDone: true, resolvedAt: '2026-06-01T08:00:00.000Z' })],
+      'PROJ-9': {
+        issues: [issue('PROJ-3', { isDone: true, resolvedAt: '2026-06-01T08:00:00.000Z' })],
       },
     });
     const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
@@ -73,8 +73,8 @@ describe('statusService', () => {
 
   it('saves a health summary on the grant without touching updatedAt', async () => {
     const jira = fakeJira({
-      'RLT-1': { issues: [issue('RLT-2', { isBlocked: true })] },
-      'RLT-9': { issues: [] },
+      'PROJ-1': { issues: [issue('PROJ-2', { isBlocked: true })] },
+      'PROJ-9': { issues: [] },
     });
     const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
       IDS.grant,
@@ -90,10 +90,10 @@ describe('statusService', () => {
 
   it('flags blocked and overdue work as at risk', async () => {
     const jira = fakeJira({
-      'RLT-1': {
-        issues: [issue('RLT-2', { isBlocked: true }), issue('RLT-3', { dueDate: '2026-06-01' })],
+      'PROJ-1': {
+        issues: [issue('PROJ-2', { isBlocked: true }), issue('PROJ-3', { dueDate: '2026-06-01' })],
       },
-      'RLT-9': { issues: [] },
+      'PROJ-9': { issues: [] },
     });
     const { health } = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
       IDS.grant,
@@ -117,21 +117,21 @@ describe('statusService', () => {
 
   it('shares one page budget across links and sets truncated when it runs out', async () => {
     const jira = fakeJira({
-      'RLT-1': { issues: [issue('RLT-2')], pages: 3, truncated: true },
-      'RLT-9': { issues: [issue('RLT-3')] },
+      'PROJ-1': { issues: [issue('PROJ-2')], pages: 3, truncated: true },
+      'PROJ-9': { issues: [issue('PROJ-3')] },
     });
     const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
       IDS.grant,
     );
     expect(status.truncated).toBe(true);
-    expect(jira.calls).toEqual([{ value: 'RLT-1', maxPages: 3 }]);
+    expect(jira.calls).toEqual([{ value: 'PROJ-1', maxPages: 3 }]);
     expect(status.progress.total).toBe(1);
   });
 
   it('passes the remaining budget to the next link', async () => {
     const jira = fakeJira({
-      'RLT-1': { issues: [issue('RLT-2')], pages: 2 },
-      'RLT-9': { issues: [issue('RLT-3')] },
+      'PROJ-1': { issues: [issue('PROJ-2')], pages: 2 },
+      'PROJ-9': { issues: [issue('PROJ-3')] },
     });
     const status = await createStatusService({ storage, jira, clock, config }).getGrantStatus(
       IDS.grant,
@@ -149,10 +149,10 @@ describe('statusService', () => {
   });
 
   it('returns partial status and counts the links Jira could not serve', async () => {
-    const real = fakeJira({ 'RLT-9': { issues: [issue('RLT-3', { isDone: true })] } });
+    const real = fakeJira({ 'PROJ-9': { issues: [issue('PROJ-3', { isDone: true })] } });
     const jira: JiraPort = {
       searchLinkedIssues: (link, pages) =>
-        link.value === 'RLT-1'
+        link.value === 'PROJ-1'
           ? Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true }))
           : real.searchLinkedIssues(link, pages),
     };

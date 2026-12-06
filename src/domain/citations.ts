@@ -38,7 +38,7 @@ const sentencesOf = (text: string): string[] =>
 
 /**
  * Rejects sentences that cite a key outside the pack, and sentences with a figure but no citation.
- * A citation belongs before the sentence's closing punctuation: "Trained 12 coaches [RLT-4]."
+ * A citation belongs before the sentence's closing punctuation: "Trained 12 coaches [PROJ-4]."
  */
 export function validateCitations(
   text: string,

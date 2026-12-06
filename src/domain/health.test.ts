@@ -128,7 +128,7 @@ describe('computeHealth', () => {
       ...base,
       elapsed: 0.75,
       daysToNextReport: 5,
-      work: [makeWork({ blocked: true }), makeWork({ key: 'RLT-2', blocked: true })],
+      work: [makeWork({ blocked: true }), makeWork({ key: 'PROJ-2', blocked: true })],
     };
     expect(computeHealth(input, { atRiskGap: 0.2, reportLeadDays: 14 }).reasons).toEqual([
       { code: 'behind_schedule', value: 0.25 },

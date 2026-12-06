@@ -82,14 +82,14 @@ describe('obligation and link contracts', () => {
   });
 
   it('validates links and bounds the value', () => {
-    const input = { grantId: id, obligationId: other, type: 'jql', value: 'project = RLT' };
+    const input = { grantId: id, obligationId: other, type: 'jql', value: 'project = PROJ' };
     expect(saveLinkInputSchema.safeParse(input).success).toBe(true);
     expect(saveLinkInputSchema.safeParse({ ...input, value: 'x'.repeat(1001) }).success).toBe(
       false,
     );
     expect(saveLinkInputSchema.safeParse({ ...input, type: 'url' }).success).toBe(false);
     for (const type of ['issue', 'epic']) {
-      expect(saveLinkInputSchema.safeParse({ ...input, type, value: 'RLT-1' }).success).toBe(true);
+      expect(saveLinkInputSchema.safeParse({ ...input, type, value: 'PROJ-1' }).success).toBe(true);
       expect(saveLinkInputSchema.safeParse({ ...input, type, value: 'not a key' }).success).toBe(
         false,
       );
@@ -101,7 +101,7 @@ describe('obligation and link contracts', () => {
         obligationId: other,
         createdAt: stamp,
         schemaVersion: 1,
-        payload: { type: 'issue', value: 'RLT-1' },
+        payload: { type: 'issue', value: 'PROJ-1' },
       }).success,
     ).toBe(true);
   });
@@ -118,7 +118,7 @@ describe('report run, requests and envelope', () => {
         periodStart: '2026-01-01',
         periodEnd: '2026-06-30',
         status: 'published',
-        confluenceUrl: 'https://example.atlassian.net/wiki/spaces/RLT/pages/1',
+        confluenceUrl: 'https://example.atlassian.net/wiki/spaces/PROJ/pages/1',
         citationCount: 4,
         gapsCount: 1,
       },

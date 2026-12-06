@@ -1,10 +1,10 @@
-/** Fictional Jira search/jql payloads for Riverside Literacy Trust. */
+/** Fictional Jira search/jql payloads. */
 const status = (key: string): { statusCategory: { key: string } } => ({
   statusCategory: { key },
 });
 
 export const JIRA_DONE_ISSUE = {
-  key: 'RLT-1',
+  key: 'PROJ-1',
   fields: {
     summary: 'Recruit volunteer reading coaches',
     status: status('done'),
@@ -17,7 +17,7 @@ export const JIRA_DONE_ISSUE = {
 
 /** Status category Done but the workflow sets no resolution. */
 export const JIRA_DONE_UNRESOLVED_ISSUE = {
-  key: 'RLT-4',
+  key: 'PROJ-4',
   fields: {
     summary: 'Publish term report',
     status: status('done'),
@@ -28,7 +28,7 @@ export const JIRA_DONE_UNRESOLVED_ISSUE = {
 };
 
 export const JIRA_BLOCKED_ISSUE = {
-  key: 'RLT-2',
+  key: 'PROJ-2',
   fields: {
     summary: 'Train coaches',
     status: status('indeterminate'),
@@ -44,7 +44,7 @@ export const JIRA_BLOCKED_ISSUE = {
 };
 
 export const JIRA_UNBLOCKED_ISSUE = {
-  key: 'RLT-3',
+  key: 'PROJ-3',
   fields: {
     summary: 'Order books',
     status: status('new'),

@@ -23,11 +23,11 @@ const pack = (patch: object = {}) => ({
         kind: 'deliverable',
         target: 3,
         unit: 'coaches',
-        completed: [{ key: 'RLT-1', summary: 'Run session' }],
+        completed: [{ key: 'PROJ-1', summary: 'Run session' }],
       },
     ],
     gaps: [{ obligationId: IDS.obligation, title: 'Train coaches', completed: 1, target: 3 }],
-    allowedKeys: ['RLT-1'],
+    allowedKeys: ['PROJ-1'],
   },
   truncated: false,
   unavailableLinks: 0,
@@ -57,7 +57,7 @@ describe('ReportPanel', () => {
     render(<ReportPanel grant={withSource} />);
     await build();
     const table = await screen.findByRole('table', { name: text.previewHeading });
-    expect(within(table).getByText('RLT-1')).toBeInTheDocument();
+    expect(within(table).getByText('PROJ-1')).toBeInTheDocument();
     expect(screen.getByText(text.gap('Train coaches', 1, 3))).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledWith('buildReportPack', {
       grantId: IDS.grant,

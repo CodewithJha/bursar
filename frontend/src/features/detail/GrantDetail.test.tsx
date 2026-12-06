@@ -38,7 +38,7 @@ describe('GrantDetail', () => {
     expect(within(row).getByText('3/10')).toBeInTheDocument();
     expect(within(row).getByText(copy.status.at_risk)).toBeInTheDocument();
     expect(
-      within(screen.getByRole('table', { name: copy.detail.linksHeading })).getByText('RLT-1'),
+      within(screen.getByRole('table', { name: copy.detail.linksHeading })).getByText('PROJ-1'),
     ).toBeInTheDocument();
   });
 
@@ -117,7 +117,7 @@ describe('GrantDetail', () => {
     });
     renderDetail();
     await userEvent.click(
-      await screen.findByRole('button', { name: copy.detail.unlinkFor('RLT-1') }),
+      await screen.findByRole('button', { name: copy.detail.unlinkFor('PROJ-1') }),
     );
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('unlinkWork', { linkId: IDS.link });

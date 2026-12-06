@@ -22,12 +22,12 @@ const done = (key: string, resolvedAt: string) => issue(key, { isDone: true, res
 
 async function setup(
   jira: JiraPort = fakeJira({
-    'RLT-1': {
+    'PROJ-1': {
       issues: [
-        done('RLT-1', '2026-02-10T09:00:00.000Z'),
-        done('RLT-2', '2026-03-01T09:00:00.000Z'),
-        done('RLT-3', '2026-09-01T09:00:00.000Z'),
-        issue('RLT-4'),
+        done('PROJ-1', '2026-02-10T09:00:00.000Z'),
+        done('PROJ-2', '2026-03-01T09:00:00.000Z'),
+        done('PROJ-3', '2026-09-01T09:00:00.000Z'),
+        issue('PROJ-4'),
       ],
     },
   }),
@@ -57,7 +57,7 @@ describe('reportService.buildPack', () => {
   it('lists only issues completed in the period and flags the gap against the target', async () => {
     const { service } = await setup();
     const { pack, truncated } = await service.buildPack(request);
-    expect(pack.allowedKeys).toEqual(['RLT-1', 'RLT-2']);
+    expect(pack.allowedKeys).toEqual(['PROJ-1', 'PROJ-2']);
     expect(pack.gaps).toEqual([
       { obligationId: IDS.obligation, title: 'Train coaches', completed: 2, target: 3 },
     ]);
@@ -85,7 +85,9 @@ describe('reportService.buildPack', () => {
   });
 
   it('reports truncated and unavailable Jira data instead of hiding it', async () => {
-    const truncated = await setup(fakeJira({ 'RLT-1': { issues: [], truncated: true, pages: 5 } }));
+    const truncated = await setup(
+      fakeJira({ 'PROJ-1': { issues: [], truncated: true, pages: 5 } }),
+    );
     expect(await truncated.service.buildPack(request)).toMatchObject({ truncated: true });
     const unavailable = await setup({
       searchLinkedIssues: () => Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down')),
@@ -113,7 +115,7 @@ describe('reportService.publish', () => {
   it('publishes a narrative whose citations are all in the pack', async () => {
     const result = await ctx.service.publish({
       ...request,
-      narrativeMarkdown: 'We trained 2 coaches [RLT-1] [RLT-2].',
+      narrativeMarkdown: 'We trained 2 coaches [PROJ-1] [PROJ-2].',
     });
     expect(result).toMatchObject({ status: 'published' });
     expect(ctx.publisher.pages).toHaveLength(1);
@@ -127,15 +129,15 @@ describe('reportService.publish', () => {
   it('rejects an unknown citation and returns the offending sentence without publishing', async () => {
     const result = await ctx.service.publish({
       ...request,
-      narrativeMarkdown: 'Trained 2 coaches [RLT-1]. Reached 90 pupils [RLT-99].',
+      narrativeMarkdown: 'Trained 2 coaches [PROJ-1]. Reached 90 pupils [PROJ-99].',
     });
     expect(result).toEqual({
       status: 'rejected',
       rejected: [
         {
-          sentence: 'Reached 90 pupils [RLT-99].',
+          sentence: 'Reached 90 pupils [PROJ-99].',
           reason: 'unknown_citation',
-          unknownKeys: ['RLT-99'],
+          unknownKeys: ['PROJ-99'],
         },
       ],
     });
@@ -145,9 +147,9 @@ describe('reportService.publish', () => {
   it('rejects a key that is real in Jira but outside the period', async () => {
     const result = await ctx.service.publish({
       ...request,
-      narrativeMarkdown: 'We trained 1 coach [RLT-3].',
+      narrativeMarkdown: 'We trained 1 coach [PROJ-3].',
     });
-    expect(result).toMatchObject({ status: 'rejected', rejected: [{ unknownKeys: ['RLT-3'] }] });
+    expect(result).toMatchObject({ status: 'rejected', rejected: [{ unknownKeys: ['PROJ-3'] }] });
   });
 
   it('rejects an uncited claim', async () => {
@@ -166,17 +168,17 @@ describe('reportService.publish', () => {
   it('writes a cited narrative from the pack when none is sent', async () => {
     const result = await ctx.service.publish(request);
     expect(result).toMatchObject({ status: 'published' });
-    expect(ctx.publisher.pages[0]?.narrative).toBe('Train coaches: 2 completed [RLT-1] [RLT-2].');
+    expect(ctx.publisher.pages[0]?.narrative).toBe('Train coaches: 2 completed [PROJ-1] [PROJ-2].');
   });
 
   it('says nothing was completed when the pack has no completed work', async () => {
-    const empty = await setup(fakeJira({ 'RLT-1': { issues: [issue('RLT-4')] } }));
+    const empty = await setup(fakeJira({ 'PROJ-1': { issues: [issue('PROJ-4')] } }));
     expect(await empty.service.publish(request)).toMatchObject({ status: 'published' });
     expect(empty.publisher.pages[0]?.narrative).toBe(REPORT_TEXT.nothingCompleted);
   });
 
   it('marks the page incomplete when Jira data was truncated', async () => {
-    const cut = await setup(fakeJira({ 'RLT-1': { issues: [], truncated: true } }));
+    const cut = await setup(fakeJira({ 'PROJ-1': { issues: [], truncated: true } }));
     await cut.service.publish(request);
     expect(cut.publisher.pages[0]?.incomplete).toBe(true);
   });
@@ -210,7 +212,7 @@ describe('reportrun records', () => {
     const ctx = await setup();
     const result = await ctx.service.publish({
       ...request,
-      narrativeMarkdown: 'We trained 2 coaches [RLT-1] [RLT-2].',
+      narrativeMarkdown: 'We trained 2 coaches [PROJ-1] [PROJ-2].',
     });
     const [stored] = await runs(ctx.storage);
     expect(result).toEqual({ status: 'published', reportRun: stored });

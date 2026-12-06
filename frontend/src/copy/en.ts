@@ -166,7 +166,7 @@ export const copy = {
       description: 'Enter a description.',
       obligationId: 'Choose an obligation.',
       type: 'Choose a type.',
-      value: 'Enter an issue key such as RLT-12, or JQL for a query.',
+      value: 'Enter an issue key such as PROJ-12, or JQL for a query.',
       label: 'Enter a label.',
     },
     grant: {

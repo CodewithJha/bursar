@@ -29,7 +29,7 @@ describe('advisor prompt', () => {
     ['headings exempt from citations', /Headings need no citation/],
     [
       'citation before the full stop',
-      /before the closing punctuation[^]*"Trained 12 coaches \[RLT-1\]\."/,
+      /before the closing punctuation[^]*"Trained 12 coaches \[PROJ-1\]\."/,
     ],
   ])('states the rule: %s', (_rule, pattern) => {
     expect(prompt).toMatch(pattern);

@@ -10,7 +10,7 @@ const input = {
   grantId: IDS.grant,
   obligationId: IDS.obligation,
   type: 'epic',
-  value: 'RLT-1',
+  value: 'PROJ-1',
 } as const;
 
 describe('linkService', () => {
@@ -29,7 +29,7 @@ describe('linkService', () => {
 
   it('stores a link and removes it again', async () => {
     const link = await service.linkWork(input);
-    expect(link).toMatchObject({ grantId: IDS.grant, payload: { type: 'epic', value: 'RLT-1' } });
+    expect(link).toMatchObject({ grantId: IDS.grant, payload: { type: 'epic', value: 'PROJ-1' } });
     expect(await storage.get(ENTITIES.link, link.linkId)).toEqual(link);
     await service.unlinkWork(link.linkId);
     expect(await storage.get(ENTITIES.link, link.linkId)).toBeUndefined();
@@ -46,7 +46,7 @@ describe('linkService', () => {
 
   it('rejects links beyond the per-obligation cap', async () => {
     for (let i = 0; i < LIMITS.maxLinksPerObligation; i += 1) {
-      await service.linkWork({ ...input, value: `RLT-${String(i + 1)}` });
+      await service.linkWork({ ...input, value: `PROJ-${String(i + 1)}` });
     }
     await expect(service.linkWork(input)).rejects.toMatchObject({
       code: ERROR_CODES.validationFailed,

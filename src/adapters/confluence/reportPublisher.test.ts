@@ -15,7 +15,7 @@ const page: ReportPage = {
 };
 const created = {
   id: '9001',
-  _links: { base: 'https://example.atlassian.net/wiki', webui: '/spaces/RLT/pages/9001' },
+  _links: { base: 'https://example.atlassian.net/wiki', webui: '/spaces/PROJ/pages/9001' },
 };
 
 function setup(
@@ -41,7 +41,7 @@ describe('createReportPublisher', () => {
     );
     expect(await publisher.createReportPage(page)).toEqual({
       id: '9001',
-      url: 'https://example.atlassian.net/wiki/spaces/RLT/pages/9001',
+      url: 'https://example.atlassian.net/wiki/spaces/PROJ/pages/9001',
     });
     expect(reads).toEqual([['555']]);
     expect(creates[0]?.[0]).toMatchObject({
