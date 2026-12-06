@@ -118,6 +118,12 @@ flowchart TB
   D -.-> C
 ```
 
+### Diagrams
+
+Five diagrams, drawn to match the code and `manifest.yml`: the [system](docs/diagrams/01-architecture.png), the [grant lifecycle and health rules](docs/diagrams/02-grant-lifecycle.png), the [evidence pack and citation gate](docs/diagrams/03-evidence-and-citations.png), the [MCP client to tools path](docs/diagrams/04-mcp-client-to-tools.png) and the [data model](docs/diagrams/05-data-model.png).
+
+![How Bursar is put together](docs/diagrams/01-architecture.png)
+
 ## Install
 
 **From a link.** Installers must be site admins. Install on Jira first, then connect Confluence.
