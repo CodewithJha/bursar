@@ -59,6 +59,12 @@ describe('App', () => {
     expect(await screen.findAllByText(copy.grants.sample.alreadyLoaded)).not.toHaveLength(0);
   });
 
+  it('shows a skeleton, not a blank page, while the first list loads', () => {
+    mockResolvers({ listGrants: () => page([]) });
+    const { container } = render(<App />);
+    expect(container.querySelectorAll('.skeleton-line').length).toBeGreaterThan(0);
+  });
+
   it('shows an error with retry when the list fails', async () => {
     mockResolvers({
       listGrants: () =>

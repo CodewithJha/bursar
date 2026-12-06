@@ -88,6 +88,35 @@ a {
   white-space: nowrap;
 }
 
+/* Loading skeleton, also used by the static placeholder in index.html */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--page-padding);
+}
+
+.skeleton-line {
+  display: block;
+  height: var(--skeleton-line-height);
+  background: var(--surface-sunken);
+  animation: skeleton-pulse var(--skeleton-duration) ease-in-out infinite alternate;
+}
+
+.skeleton-line:nth-child(even) {
+  width: var(--skeleton-short);
+}
+
+@keyframes skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
 /* Buttons */
 .button {
   display: inline-flex;

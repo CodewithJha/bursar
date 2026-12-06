@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Grant } from '../../../src/contracts';
 import { copy } from '../copy/en';
 import { Callout } from '../design/Callout';
-import { Reading } from '../design/Reading';
+import { Skeleton } from '../design/Skeleton';
 import { GrantDetail } from '../features/detail/GrantDetail';
 import { GrantForm } from '../features/grants/GrantForm';
 import { GrantList } from '../features/grants/GrantList';
@@ -13,6 +13,7 @@ import {
   DEFAULT_LOCALE,
   GRANT_FILTERS,
   LIST_LIMIT,
+  SKELETON_ROWS,
   type GrantFilter,
 } from '../lib/constants';
 import { LocaleContext, loadLocale } from '../lib/locale';
@@ -63,7 +64,7 @@ export function App(): React.JSX.Element {
 
   const rail =
     grants.status === 'loading' ? (
-      <Reading />
+      <Skeleton rows={SKELETON_ROWS.rail} />
     ) : grants.status === 'error' ? (
       <Callout
         tone="error"
@@ -96,7 +97,7 @@ export function App(): React.JSX.Element {
   const closeForm = (): void => {
     setEditing(null);
   };
-  let detail: React.ReactNode = <Reading />;
+  let detail: React.ReactNode = <Skeleton rows={SKELETON_ROWS.detail} />;
   if (editing !== null) {
     detail = (
       <GrantForm

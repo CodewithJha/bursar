@@ -97,6 +97,9 @@
   --motion-slow: 320ms;
   --reading-width: 192px;
   --reading-duration: 6s;
+  --skeleton-line-height: 16px;
+  --skeleton-short: 70%;
+  --skeleton-duration: 1.4s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
