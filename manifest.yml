@@ -32,6 +32,8 @@ modules:
         - Which of my grants are at risk?
         - Where does my active grant stand?
         - Publish a report for my active grant
+      skills:
+        - bursar-grant-reporting
       actions:
         - get-award-letter-text
         - save-grant-draft
@@ -40,6 +42,17 @@ modules:
         - build-report-pack
         - find-related-context
         - publish-report
+  rovo:skill:
+    - key: bursar-grant-reporting
+      source:
+        dir: skills/bursar-grant-reporting
+      dependencies:
+        tools:
+          - list-grants
+          - get-grant-status
+          - build-report-pack
+          - find-related-context
+          - publish-report
   rovo:mcp:
     - key: bursar-mcp
       name: Bursar

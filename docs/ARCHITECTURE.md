@@ -145,6 +145,8 @@ UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads oblig
 
 `rovo:mcp` (`bursar-mcp`) lists four `GET` actions: `list-grants`, `get-grant-status`, `build-report-pack`, `find-related-context`. The same handlers serve the agent and external clients; invoking user permissions apply. `app.rovo` metadata (tag `bursar`) is defined.
 
+`rovo:skill` (`bursar-grant-reporting`, Preview) packages the report-writing rules in `skills/bursar-grant-reporting/SKILL.md` over five actions and is listed in the `bursar-advisor` agent's `skills`.
+
 ### 5. Related context (Teamwork Graph)
 
 `contextService.findRelated(grantId, cloudId)` (resolver and action `findRelatedContext`; `cloudId` comes from the platform `context` in the payload) uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete").
