@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Steps below mirror `npm run check`; forge lint is added once manifest.yml exists.
+      # Steps below mirror `npm run check`.
       - name: Set up Node
         if: hashFiles('package.json') != ''
         uses: actions/setup-node@v7

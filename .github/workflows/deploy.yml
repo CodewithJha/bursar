@@ -1,6 +1,6 @@
 name: Deploy
 
-# Manual only. Re-enable the push trigger deliberately after staging is verified.
+# Manual only: promotes staging, then production.
 on:
   workflow_dispatch:
 

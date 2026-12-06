@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- One purpose per PR. Link the phase and task in docs/PHASES.md. -->
+<!-- One purpose per pull request. Link the issue if there is one. -->
 
 ## Checklist (author ticks, reviewer re-checks)
 
@@ -12,8 +12,8 @@
 - [ ] Jira and Confluence calls: `asUser()`, bounded, paginated, capped, `truncated` surfaced
 - [ ] Tests added or updated (bug fix has a regression test); `npm run check` is green
 - [ ] Storage schema change? Migration added, version bumped, indexes minimal (they cannot be deleted)
-- [ ] Manifest, scopes and env var table (docs/DEPLOYMENT.md) updated if changed; scopes are minimal
-- [ ] UI: follows docs/DESIGN.md (no banned patterns), keyboard and reduced-motion checked, light and dark checked
+- [ ] Manifest, scopes and env var table (docs/CONFIGURATION.md) updated if changed; scopes are minimal
+- [ ] UI: follows docs/DESIGN.md (no patterns it lists to avoid), keyboard and reduced-motion checked, light and dark checked
 - [ ] No secrets, tokens or real data; no new paid service or external egress
 - [ ] Docs updated
 
