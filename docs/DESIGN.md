@@ -1,14 +1,12 @@
 # Design System
 
-Name: **Clerk's Desk**. Contrast ratios below were computed on 2026-12-05 with the WCAG 2.2 relative-luminance formula.
+Name: **Clerk's Desk**. Contrast ratios below use the WCAG 2.2 relative-luminance formula.
 
 Bursar is a tool for people who keep records and answer to funders. It should feel like a well-kept ledger: warm paper, dark ink, one wax-seal accent, ruled lines instead of boxes, serif headings, tabular figures. It is calm and exact. It is not playful, glossy or futuristic.
 
+## 1. Patterns to avoid (reject in review)
 
-
-## 1. Banned patterns (reject in review)
-
-| Banned | Use instead |
+| Avoid | Use instead |
 |---|---|
 | Purple, indigo or blue gradients, or any gradient on text, borders, buttons or backgrounds | Flat colour only. The product has zero gradients |
 | Glassmorphism, blur panels, floating colour blobs, glow, neon, mesh backgrounds | Opaque paper surfaces, hairline rules |
@@ -18,7 +16,7 @@ Bursar is a tool for people who keep records and answer to funders. It should fe
 | Centered hero with gradient headline and two buttons | There is no hero. The first screen is the working list |
 | Excessive pill badges and chips | One status mark per row (shape plus text). Other metadata is plain text |
 | shadcn-default look: neutral grey cards, 12px+ radius, soft drop shadows everywhere | 2px radius, no shadows except inside 3D canvases, tonal surfaces and rules |
-| Sparkles, magic-wand or star icons for AI; the sparkle emoji; "AI-powered", "magic", "supercharge", "unlock", "seamless" in copy | Name the job: "Read award letter", "Draft report" |
+| Sparkle or magic-wand icons for the agent; marketing words such as "magic", "unlock" or "seamless" in copy | Name the job: "Read award letter", "Draft report" |
 | Dotted-grid or noise backgrounds, confetti, lottie loops, looping animations | Static paper, one-time transitions |
 | Stock illustrations, 3D blob mascots, abstract shape art | Line art drawn for this product (empty states) and the three 3D objects |
 | Colour as the only carrier of meaning | Shape plus text plus colour |
@@ -173,7 +171,7 @@ Plain, specific, active. Say what happened and what to do next. Examples: "We co
 - `prefers-contrast: more`: `--rule` becomes `--ink-500`.
 - Zoom and reflow: usable at 200% zoom and at 320px width without horizontal scroll (tables may scroll inside their own region).
 - 3D: decorative only, text equivalents adjacent.
-- Tooling: run axe against the built frontend in Phase 8; fix serious and critical issues.
+- Tooling: run axe against the built frontend (`npm run check:browser`); fix serious and critical issues.
 
 ## 12. Working inside Atlassian products
 
@@ -228,7 +226,7 @@ In dark mode the primary button text uses `--surface-sunken` (6.5:1 on the clay 
 
 ## 14. Design review checklist
 
-- [ ] No item from section 1 appears.
+- [ ] No pattern from section 1 appears.
 - [ ] No hex or font name outside `tokens.css` and font imports.
 - [ ] Status always shows shape plus text.
 - [ ] Focus ring visible on every control, in both themes.

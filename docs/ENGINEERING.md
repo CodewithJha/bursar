@@ -1,6 +1,6 @@
 # Engineering Standards
 
-These rules apply to every change, by humans and coding agents. They exist so the code stays scalable, maintainable, deployable and modular. Versions are in [TECH_STACK.md](TECH_STACK.md); the layer design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+These rules apply to every change. They exist so the code stays scalable, maintainable, deployable and modular. Versions are in [TECH_STACK.md](TECH_STACK.md); the layer design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. Language and compiler
 
@@ -40,7 +40,7 @@ Rules:
 - No magic numbers or strings. If a literal has meaning, it gets a named constant with a comment on the unit (days, ratio, characters).
 - No environment-specific values in code (site URLs, account ids, app ids other than the one in `manifest.yml`).
 - Manifest keys and the code constants that reference them must match. A **manifest-consistency test** parses `manifest.yml` with `yaml` and asserts that every action key, function handler and entity name equals the constants in `src/config/keys.ts`. Add a new key in both places in the same commit or the test fails.
-- Env vars are optional with safe defaults; invalid values fail fast at cold start with a clear error naming the variable. The full list is in DEPLOYMENT.md.
+- Env vars are optional with safe defaults; invalid values fail fast at cold start with a clear error naming the variable. The full list is in [CONFIGURATION.md](CONFIGURATION.md).
 - Env vars are not readable by the frontend. Expose an allow-listed `getPublicConfig` resolver instead.
 
 ## 4. Validation
@@ -68,8 +68,8 @@ Rules:
 | Adapters | Vitest with recorded fixtures | Request building (JQL, URLs), response parsing, retry on 429 | fixtures stored under `src/testing/fixtures`, no network |
 | Contracts and config | Vitest | zod schemas accept and reject; env parsing defaults and failures; manifest-consistency | all pass |
 | Frontend | Vitest + Testing Library (jsdom) | Key components and states (empty, loading, error, data) | smoke per feature |
-| Accessibility | `npm run check:browser` (`scripts/browser-check.mjs`: `@axe-core/playwright` on the built frontend with a stubbed bridge, light, dark, reduced motion and no-WebGL; also checks the gzip budgets). Needs `npx playwright install chromium-headless-shell` once; not part of `npm run check` | No serious or critical violations | pass before submission |
-| End to end | Manual script on the demo site (see [DEMO.md](DEMO.md)) | Real Jira, Confluence, Rovo | before each release |
+| Accessibility | `npm run check:browser` (`scripts/browser-check.mjs`: `@axe-core/playwright` on the built frontend with a stubbed bridge, light, dark, reduced motion and no-WebGL; also checks the gzip budgets). Needs `npx playwright install chromium-headless-shell` once; not part of `npm run check` | No serious or critical violations | pass before release |
+| End to end | Manual smoke test on a real site (see [DEPLOYMENT.md](DEPLOYMENT.md#smoke-test)) | Real Jira, Confluence, Rovo | before each release |
 
 Rules: write the test with the code; fix a bug by adding a failing test first; tests do not call the network or the real clock; no snapshot tests of large objects; fixtures use fictional data only.
 
@@ -112,14 +112,14 @@ Rules: write the test with the code; fix a bug by adding a failing test first; t
 - [ ] Tests added or updated; bug fix has a regression test; `npm run check` is green.
 - [ ] `manifest.yml` and `config/keys.ts` agree; scopes are minimal and justified in ARCHITECTURE.md.
 - [ ] Storage: schema change has a migration and a `schemaVersion` bump; no entity or index deleted.
-- [ ] UI: uses tokens only; keyboard reachable; AA contrast; reduced motion honoured; empty, loading and error states exist; no banned patterns from DESIGN.md.
+- [ ] UI: uses tokens only; keyboard reachable; AA contrast; reduced motion honoured; empty, loading and error states exist; none of the patterns DESIGN.md says to avoid.
 - [ ] Performance budget respected (bundle size, query count, page size).
-- [ ] Docs updated (TECH_STACK versions, ARCHITECTURE, PHASES status) in the same change.
+- [ ] Docs updated (TECH_STACK versions, ARCHITECTURE, CONFIGURATION) in the same change.
 - [ ] Conventional commit messages.
 
 ## 10. Definition of done (any task)
 
-1. Behaviour matches the acceptance criteria in [PRD.md](PRD.md).
+1. Behaviour matches the issue or pull request description.
 2. `npm run check` passes locally and in CI.
 3. Tests cover new logic; domain logic stays at 90% or more.
 4. No lint warnings, no TODO without an issue-style note in the PR.

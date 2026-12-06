@@ -1,6 +1,6 @@
 # Architecture
 
-Facts verified against developer.atlassian.com on 2026-12-05. Engineering rules that govern this design are in [ENGINEERING.md](ENGINEERING.md).
+The engineering rules behind this design are in [ENGINEERING.md](ENGINEERING.md). Every tunable is listed in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Principles
 
@@ -11,7 +11,7 @@ Facts verified against developer.atlassian.com on 2026-12-05. Engineering rules 
 5. **No literals.** Thresholds, limits, keys, entity names and error codes live in `src/config`. Tunables come from Forge environment variables.
 6. **Runs on Atlassian.** No `fetch` to external hosts. Calls run `asUser()` so users only see what they may see.
 
-## Diagram
+## System overview
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,6 @@ flowchart LR
     JIRA["Jira REST<br/>search/jql"]
     CONF["Confluence REST v2<br/>pages"]
     TWG["Teamwork Graph<br/>curated queries"]
-    SCH["scheduledTrigger<br/>(stretch)"]
   end
   EXT["External MCP client"]
   UI -->|"invoke (typed contracts)"| H
@@ -43,42 +42,32 @@ flowchart LR
   A -->|asUser| JIRA
   A -->|asUser| CONF
   A -->|asUser| TWG
-  SCH --> H
 ```
 
 ## Layers and modules
 
-Repository layout (created phase by phase, see [PHASES.md](PHASES.md)):
+Repository layout:
 
 ```
 src/
-  index.ts                 # re-exports handler functions named in manifest.yml; no logic
-  config/
-    constants.ts           # domain thresholds, limits, regexes (single source)
-    env.ts                 # reads and validates Forge env vars with zod; typed Config
-    keys.ts                # entity names, action keys, resolver names, error codes
-  contracts/               # zod schemas + inferred types shared with the frontend (the ONLY src dir the frontend may import)
-  domain/                  # pure TypeScript, no imports from outside config/contracts
-    health.ts  progress.ts  schedule.ts  evidence.ts  citations.ts  restrictions.ts
-  services/                # use cases; depend on ports, not adapters
-    ports.ts               # JiraPort, ConfluencePort, GraphPort, StoragePort, ClockPort, LoggerPort
-    grantService.ts  linkService.ts  statusService.ts  reportService.ts  contextService.ts
+  index.ts                 # re-exports the handler functions named in manifest.yml; no logic
+  config/                  # constants.ts (thresholds, limits), env.ts (validated env vars), keys.ts, messages.ts, errors.ts
+  contracts/               # zod schemas and inferred types shared with the frontend (the only src directory it may import)
+  domain/                  # pure TypeScript: health, progress, schedule, evidence, citations
+  services/                # use cases (grant, obligation, link, status, report, context) behind ports.ts
   adapters/                # the only code that imports @forge/api and @forge/kvs
     jira/  confluence/  twg/  storage/
-  handlers/
-    resolvers.ts           # UI resolvers, thin: parse -> service -> envelope
-    actions/               # one file per Rovo action, thin
-    triggers/              # scheduledTrigger (stretch)
-  storage/migrations/      # versioned schema migrations
-  observability/logger.ts
-  testing/                 # in-memory fakes, fixtures (never imported by production code)
+  handlers/                # resolvers.ts, actions.ts, container.ts (composition root), envelope and endpoint helpers
+  storage/migrations/      # versioned schema migrations and the lazy runner
+  observability/logger.ts  # structured JSON logger
+  testing/                 # in-memory fakes and fixtures (never imported by production code)
 frontend/
-  src/app/  src/features/{grants,grant-detail,report,onboarding}/  src/components/
-  src/three/               # lazy-loaded 3D scene components
-  src/design/tokens.css    # CSS variables from DESIGN.md
-  src/lib/api.ts           # typed invoke client using src/contracts
-resource/agent/prompts/    # agent prompt files (resource: syntax)
-skills/                    # optional rovo:skill folders
+  src/app/                 # shell and routing
+  src/features/            # grants, detail, report, context, agent, onboarding
+  src/three/               # lazy-loaded 3D scenes with a CSS 3D fallback
+  src/design/              # tokens.css and shared components
+  src/lib/api.ts           # typed invoke client built on src/contracts
+resource/agent/prompts/    # Rovo agent prompt files (resource: syntax)
 manifest.yml
 ```
 
@@ -98,7 +87,7 @@ Composition root: `src/handlers/container.ts` builds adapters once per invocatio
 
 Storage is the Custom Entity Store through `@forge/kvs` (scope `storage:app`). Declared in `manifest.yml` under `app.storage.entities`.
 
-**Schema lock-in:** once an app is deployed to staging or production, entities, attributes and already-deployed indexes cannot be deleted (Atlassian docs). New attributes can be added. Therefore: keep indexes few, put evolving fields inside the `payload` attribute (type `any`), and carry a `schemaVersion` integer on every record. Freeze the entity list at the end of Phase 1, before the first staging deploy. Entity names are 3 to 60 chars of `a-z0-9:-_.`; at most 20 entities, 7 custom indexes and 50 attributes per entity; objects up to 240 KiB; keys up to 500 chars.
+**Schema lock-in:** once an app is deployed to staging or production, entities, attributes and already-deployed indexes cannot be deleted (Atlassian docs). New attributes can be added. Therefore: keep indexes few, put evolving fields inside the `payload` attribute (type `any`), and carry a `schemaVersion` integer on every record. Entity names are 3 to 60 chars of `a-z0-9:-_.`; at most 20 entities, 7 custom indexes and 50 attributes per entity; objects up to 240 KiB; keys up to 500 chars.
 
 | Entity | Key | Attributes (typed) | Indexes | Notes |
 |---|---|---|---|---|
@@ -126,11 +115,10 @@ Limits (all in `config/constants.ts`): max obligations per grant, max links per 
 | `progress.ts` | `computeProgress(linkedWork, mode)` | `done / total` by count (default) or by story points when every issue has points; `total = 0` returns `unlinked` |
 | `schedule.ts` | `daysToNext(reports, today)`, `elapsedRatio(start, due, today)` | Clamped 0 to 1; no timers, `today` is injected |
 | `health.ts` | `computeHealth(input, thresholds)` | `complete` if progress is 1. `overdue` if today is past due and progress is below 1. `at_risk` if `elapsedRatio - progress > AT_RISK_GAP`, or any linked work is blocked or overdue, or a report is due within `REPORT_LEAD_DAYS` while the gap is positive. `unlinked` if no links. Otherwise `on_track`. Always returns `reasons[]` |
-| `evidence.ts` | `buildEvidencePack(obligations, completedWork, period)` | Per deliverable: completed issues in the period, counts, and `gaps[]` (for example "Indicator 3: 0 completed"). A deliverable with a target is a gap when fewer **issues** are completed than the target; story-point targets are a later option |
+| `evidence.ts` | `buildEvidencePack(obligations, completedWork, period)` | Per deliverable: completed issues in the period, counts, and `gaps[]` (for example "Indicator 3: 0 completed"). A deliverable with a target is a gap when fewer **issues** are completed than the target |
 | `citations.ts` | `extractCitations(text)`, `validateCitations(text, pack)` | Citation token format from config (`[KEY-123]`); rejects unknown keys and sentences with figures but no citation |
-| `restrictions.ts` | `checkRestrictions(...)` | Stretch; rule-based only |
 
-Defaults in `config/constants.ts`: `AT_RISK_GAP = 0.15`, `REPORT_LEAD_DAYS = 14`. Overridable per environment (see [DEPLOYMENT.md](DEPLOYMENT.md#configuration-reference)).
+Defaults in `config/constants.ts`: `AT_RISK_GAP = 0.15`, `REPORT_LEAD_DAYS = 14`. Overridable per environment (see [CONFIGURATION.md](CONFIGURATION.md)).
 
 ## Flows
 
@@ -159,11 +147,11 @@ UI calls resolver `linkWork`, then `getGrantStatus`. `statusService` loads oblig
 
 ### 5. Related context (Teamwork Graph)
 
-`contextService.findRelated(grantId, cloudId)` (resolver and action `findRelatedContext`; `cloudId` comes from the platform `context` in the payload) uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete"). Exact query fields are confirmed by introspection in Phase 7; do not rely on the catalogue in this doc.
+`contextService.findRelated(grantId, cloudId)` (resolver and action `findRelatedContext`; `cloudId` comes from the platform `context` in the payload) uses curated queries starting from the award-letter Confluence page (for example linked pages, contributors and owners) and the grant's Jira space. Results are filtered in code (curated queries return at most 25 per page), paginated with `endCursor`, and HTTP 200 responses with an `errors` array are treated as partial failure ("possibly incomplete").
 
-#### Teamwork Graph queries (Phase 7 spike)
+#### Teamwork Graph queries
 
-Introspected on 2026-12-05 from `GET https://<site>.atlassian.net/gateway/api/graphql/twg/schema` (SDL; Basic auth works there). The Query root exposes only curated, fixed lookups, each a Relay-style connection with `first` (at most 25) and `after`. The chosen documents were validated against the SDL with `graphql@16` `validate`; they live in `src/adapters/twg/queries.ts`.
+The documents were checked against the schema downloaded from `GET https://<site>.atlassian.net/gateway/api/graphql/twg/schema` (SDL; Basic auth works there). The Query root exposes only curated, fixed lookups, each a Relay-style connection with `first` (at most 25) and `after`. The chosen documents were validated against the SDL with `graphql@16` `validate`; they live in `src/adapters/twg/queries.ts`.
 
 | Query | Arguments | Selected fields | Use |
 |---|---|---|---|
@@ -173,14 +161,15 @@ Introspected on 2026-12-05 from `GET https://<site>.atlassian.net/gateway/api/gr
 
 Every connection returns `edges[].node` and `pageInfo { hasNextPage endCursor }`. Responses are `{ data, errors }`; a non-empty `errors` marks the result partial even on HTTP 200.
 
-Findings:
-- The TWG gateway **rejects API tokens** (HTTP 401 "API tokens are not supported for TWG endpoint"), so queries cannot be exercised with curl; only the schema download works. Queries run only through `requestTeamworkGraph` as a signed-in user, which is why live results are verified on the dev site rather than in this spike.
+Notes:
+- GraphQL operations are named `bursar_LinkedPages`, `bursar_Contributors` and `bursar_SpaceWorkItems`; the gateway requires `[company]_[operation]` names.
+- The TWG gateway **rejects API tokens** (HTTP 401 "API tokens are not supported for TWG endpoint"), so queries cannot be exercised with curl; only the schema download works. Queries run only through `requestTeamworkGraph` as a signed-in user, so live results can only be verified on an installed site.
 - The cloud id for the ARIs comes from the invocation `context.cloudId`; the Jira project id comes from `GET /rest/api/3/project/{key}` for the key prefix of a linked issue.
 - Scopes: `read:graph:page:confluence`, `read:graph:issue:jira`, `read:graph:user:atlassian` (the three the product docs list for page, work-item and user nodes). Adjust only if a deployed call fails with a missing-scope error.
 
 ## Permissions and egress
 
-Minimum scopes (verify with `forge lint` and a deploy; add only what a failing call requires):
+Minimum scopes (verified with `forge lint` and a deploy; add one only when a failing call requires it):
 
 | Scope | Why |
 |---|---|
@@ -188,13 +177,12 @@ Minimum scopes (verify with `forge lint` and a deploy; add only what a failing c
 | `read:jira-work` | JQL search and issue reads |
 | `read:page:confluence` | Read the award letter |
 | `write:page:confluence` | Publish the report |
-| `read:graph:page:confluence`, `read:graph:issue:jira`, `read:graph:user:atlassian` | Teamwork Graph reads (adjust to the objects the chosen queries return) |
-| `write:jira-work` | Stretch only: comment on the linked epic |
+| `read:graph:page:confluence`, `read:graph:issue:jira`, `read:graph:user:atlassian` | Teamwork Graph reads |
 
 - No `permissions.external` entries; no `fetch` to other hosts. Custom UI CSP: no external scripts, styles, fonts or images; assets are bundled.
 - Teamwork Graph calls always run as the current user.
 - Env vars are never sent to the browser; the `getPublicConfig` resolver returns an allow-listed subset.
-- App compatibility: `app.compatibility` with Jira `required: true` and Confluence `required: false`, so Confluence calls work when connected and the MCP installation context is Jira. **Decide before the first deploy: the compatibility model cannot be changed afterwards.**
+- App compatibility: `app.compatibility` with Jira `required: true` and Confluence `required: false`, so Confluence calls work when connected and the MCP installation context is Jira. The compatibility model cannot be changed after the first deploy.
 
 ## Error handling and observability
 
