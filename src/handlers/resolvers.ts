@@ -83,6 +83,9 @@ export function createHandlers(build: () => Services): Record<string, Handler> {
     [RESOLVERS.publishReport]: endpoint('publishReport', async ({ reports }, input) =>
       success(await reports.publish(input)),
     ),
+    [RESOLVERS.loadSampleGrants]: endpoint('loadSampleGrants', async ({ sample }) =>
+      success(await sample.loadSampleGrants()),
+    ),
   };
 }
 

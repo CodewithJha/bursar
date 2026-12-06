@@ -11,6 +11,7 @@ import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
 import type { ConfluencePage, GraphPort, JiraPort } from '../services/ports';
 import { createReportService } from '../services/reportService';
+import { createSampleService } from '../services/sampleService';
 import { createStatusService } from '../services/statusService';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
 import {
@@ -50,6 +51,7 @@ function setup(
     links: createLinkService(deps),
     letters: createLetterService({ confluence: { getPageText }, logger: silentLogger }),
     status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
+    sample: createSampleService(deps),
     context: createContextService({
       storage,
       graph,

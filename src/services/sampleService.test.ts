@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { ENTITIES } from '../config/keys';
+import { SAMPLE_GRANTS } from '../config/sampleGrants';
+import { createMemoryStorage } from '../testing/fakes/memoryStorage';
+import { fixedClock, silentLogger } from '../testing/fakes/ports';
+import { createGrantService } from './grantService';
+import { createSampleService } from './sampleService';
+
+function setup(iso = '2026-06-15T12:00:00.000Z') {
+  const storage = createMemoryStorage();
+  const clock = fixedClock(iso);
+  const deps = { storage, clock, logger: silentLogger };
+  return {
+    storage,
+    sample: createSampleService(deps),
+    grants: createGrantService({ ...deps, ids: { newId: () => 'unused' } }),
+  };
+}
+
+describe('sampleService', () => {
+  it('stores one grant per status with 2-3 dated obligations, relative to today', async () => {
+    const { sample, grants, storage } = setup();
+    expect(await sample.loadSampleGrants()).toEqual({ created: SAMPLE_GRANTS.length });
+    for (const status of ['active', 'draft', 'closed'] as const) {
+      expect((await grants.listGrants({ status })).items.length).toBeGreaterThan(0);
+    }
+    const active = (await grants.listGrants({})).items;
+    expect(active).toHaveLength(2);
+    const [healthy, late] = ['Neighbourhood Reading Coaches', 'Evening Study Hubs'].map((title) =>
+      active.find((g) => g.payload.title === title),
+    );
+    expect(healthy?.payload.periodStart).toBe('2026-02-15');
+    expect(healthy?.nextReportDue).toBe('2026-07-15');
+    const detail = await grants.getGrant(late?.grantId ?? '');
+    expect(detail.obligations).toHaveLength(3);
+    expect(detail.obligations.filter((o) => (o.dueDate ?? '') < '2026-06-15')).toHaveLength(2);
+    expect(await storage.get(ENTITIES.grant, late?.grantId ?? '')).toBeDefined();
+  });
+
+  it('creates nothing on a second call and repairs a partial load', async () => {
+    const { sample, grants, storage } = setup();
+    await sample.loadSampleGrants();
+    expect(await sample.loadSampleGrants()).toEqual({ created: 0 });
+    const closed = (await grants.listGrants({ status: 'closed' })).items[0];
+    await storage.remove(ENTITIES.grant, closed?.grantId ?? '');
+    expect(await sample.loadSampleGrants()).toEqual({ created: 1 });
+    expect((await grants.getGrant(closed?.grantId ?? '')).obligations).toHaveLength(2);
+  });
+});

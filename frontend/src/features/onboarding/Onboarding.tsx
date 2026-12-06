@@ -1,4 +1,5 @@
 import { copy } from '../../copy/en';
+import { SampleLoader } from '../grants/SampleLoader';
 import '../grants/grants.css';
 
 /** Open folio drawn for the empty state: two leaves, ruled lines, one clay ribbon. */
@@ -21,7 +22,9 @@ function Folio(): React.JSX.Element {
   );
 }
 
-export function Onboarding({ onAdd }: { onAdd: () => void }): React.JSX.Element {
+type Props = { onAdd: () => void; onSampleLoaded: () => void };
+
+export function Onboarding({ onAdd, onSampleLoaded }: Props): React.JSX.Element {
   return (
     <section className="onboarding" aria-labelledby="onboarding-heading">
       <Folio />
@@ -30,6 +33,7 @@ export function Onboarding({ onAdd }: { onAdd: () => void }): React.JSX.Element 
       <button type="button" className="button button-primary" onClick={onAdd}>
         {copy.grants.add}
       </button>
+      <SampleLoader onLoaded={onSampleLoaded} />
     </section>
   );
 }

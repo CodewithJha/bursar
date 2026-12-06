@@ -89,6 +89,7 @@ export function App(): React.JSX.Element {
         onAdd={() => {
           setEditing('new');
         }}
+        onSampleLoaded={refresh}
       />
     );
 
@@ -112,6 +113,7 @@ export function App(): React.JSX.Element {
         onAdd={() => {
           setEditing('new');
         }}
+        onSampleLoaded={refresh}
       />
     );
   }

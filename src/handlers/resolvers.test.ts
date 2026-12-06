@@ -10,6 +10,7 @@ import { createLinkService } from '../services/linkService';
 import { createObligationService } from '../services/obligationService';
 import type { JiraPort } from '../services/ports';
 import { createReportService } from '../services/reportService';
+import { createSampleService } from '../services/sampleService';
 import { createStatusService } from '../services/statusService';
 import { createMemoryStorage } from '../testing/fakes/memoryStorage';
 import {
@@ -52,6 +53,7 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
       publisher: fakePublisher(),
       config: DEFAULTS,
     }),
+    sample: createSampleService(deps),
     context: { findRelated: vi.fn(() => Promise.resolve({ items: [], warnings: [] })) },
     ready,
   };
@@ -157,6 +159,17 @@ describe('resolvers', () => {
     expect(await call(handlers, RESOLVERS.reopenGrant, { grantId: IDS.grant })).toMatchObject({
       ok: true,
       data: { status: 'active' },
+    });
+  });
+
+  it('loads sample grants once', async () => {
+    const { handlers } = setup();
+    expect(await call(handlers, RESOLVERS.loadSampleGrants, {})).toMatchObject({
+      ok: true,
+      data: { created: 4 },
+    });
+    expect(await call(handlers, RESOLVERS.loadSampleGrants, {})).toMatchObject({
+      data: { created: 0 },
     });
   });
 

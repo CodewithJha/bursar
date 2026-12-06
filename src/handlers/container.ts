@@ -18,6 +18,7 @@ import { createObligationService, type ObligationService } from '../services/obl
 import { createMigrationGate } from '../storage/migrations/gate';
 import { MIGRATIONS, runMigrations } from '../storage/migrations';
 import { createReportService, type ReportService } from '../services/reportService';
+import { createSampleService, type SampleService } from '../services/sampleService';
 import { createStatusService, type StatusService } from '../services/statusService';
 
 export type Services = {
@@ -30,6 +31,7 @@ export type Services = {
   status: StatusService;
   reports: ReportService;
   context: ContextService;
+  sample: SampleService;
   /** Resolves once stored data is migrated; runs the migrations on the first call per invocation context. */
   ready: () => Promise<void>;
 };
@@ -69,6 +71,7 @@ export function createServices(): Services {
     status: createStatusService({ storage, jira, clock, config }),
     reports: createReportService({ ...deps, jira, publisher, config }),
     context: createContextService({ storage, graph, projects, config, logger }),
+    sample: createSampleService(deps),
     ready: () =>
       migrated(() => runMigrations({ store: storage, clock, logger, migrations: MIGRATIONS })),
   };

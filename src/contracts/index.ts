@@ -8,5 +8,6 @@ export * from './related';
 export * from './report';
 export * from './reportRun';
 export * from './requests';
+export * from './sample';
 export * from './schemaMeta';
 export * from './status';

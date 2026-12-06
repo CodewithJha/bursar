@@ -42,6 +42,7 @@ export const resolverRequests = {
   findRelatedContext: grantIdRequestSchema,
   buildReportPack: buildReportPackRequestSchema,
   publishReport: publishReportRequestSchema,
+  loadSampleGrants: z.object({}),
 } as const;
 
 /** Rovo action input: one JSON string the model produced, validated by the service. */

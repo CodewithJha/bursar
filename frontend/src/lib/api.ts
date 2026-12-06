@@ -9,6 +9,7 @@ import {
   obligationSchema,
   publicConfigSchema,
   relatedContextSchema,
+  sampleLoadResultSchema,
   publishResultSchema,
   reportPackSchema,
   type ErrorEnvelope,
@@ -38,6 +39,7 @@ const responses = {
   findRelatedContext: relatedContextSchema,
   buildReportPack: reportPackSchema,
   publishReport: publishResultSchema,
+  loadSampleGrants: sampleLoadResultSchema,
 } as const;
 
 type Responses = typeof responses;

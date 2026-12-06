@@ -15,6 +15,7 @@ export const RESOLVERS = {
   findRelatedContext: 'findRelatedContext',
   buildReportPack: 'buildReportPack',
   publishReport: 'publishReport',
+  loadSampleGrants: 'loadSampleGrants',
 } as const;
 
 export const PING_REPLY = 'pong';

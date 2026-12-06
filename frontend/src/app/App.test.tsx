@@ -29,6 +29,36 @@ describe('App', () => {
     expect(screen.getByRole('form', { name: copy.form.grant.newHeading })).toBeInTheDocument();
   });
 
+  it('loads sample grants after a confirm, and says so when they already exist', async () => {
+    let created = 4;
+    const loaded: unknown[] = [];
+    mockResolvers({
+      listGrants: () => page(loaded.length ? [makeGrant()] : []),
+      loadSampleGrants: () => {
+        loaded.push(1);
+        const result = ok({ created });
+        created = 0;
+        return result;
+      },
+      getGrant: () => ok(makeDetail()),
+      getGrantStatus: () => ok(makeHealth()),
+    });
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: copy.onboarding.heading });
+    const open = (): Promise<void> =>
+      userEvent.click(
+        screen.getAllByRole('button', { name: copy.grants.sample.load })[0] as HTMLElement,
+      );
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: copy.grants.sample.confirmYes }));
+    expect(
+      await screen.findAllByRole('button', { name: /^Reading Together 2026/ }),
+    ).not.toHaveLength(0);
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: copy.grants.sample.confirmYes }));
+    expect(await screen.findAllByText(copy.grants.sample.alreadyLoaded)).not.toHaveLength(0);
+  });
+
   it('shows an error with retry when the list fails', async () => {
     mockResolvers({
       listGrants: () =>

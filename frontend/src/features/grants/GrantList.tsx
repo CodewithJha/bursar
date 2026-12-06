@@ -8,6 +8,7 @@ import { GRANT_FILTERS, type GrantFilter } from '../../lib/constants';
 import { formatDate } from '../../lib/format';
 import { useLocale } from '../../lib/locale';
 import { FolioStack } from '../../three/FolioStack';
+import { SampleLoader } from './SampleLoader';
 import './grants.css';
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
   selectedId: string | null;
   onSelect: (grantId: string) => void;
   onAdd: () => void;
+  onSampleLoaded: () => void;
 };
 
 type Summary = { status: NonNullable<Grant['payload']['health']>['status']; date: string };
@@ -79,6 +81,7 @@ export function GrantList({
   selectedId,
   onSelect,
   onAdd,
+  onSampleLoaded,
 }: Props): React.JSX.Element {
   return (
     <>
@@ -88,6 +91,7 @@ export function GrantList({
           <PlusIcon />
           {copy.grants.add}
         </button>
+        <SampleLoader onLoaded={onSampleLoaded} />
       </div>
       <FolioStack grants={grants} onSelect={onSelect} />
       <div className="grant-filters" role="group" aria-label={copy.grants.filterLabel}>

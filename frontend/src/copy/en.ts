@@ -27,6 +27,14 @@ export const copy = {
     healthUnavailable: 'Status unavailable',
     loadFailed: 'Grants did not load.',
     retry: 'Try again',
+    sample: {
+      load: 'Load sample grants',
+      loading: 'Loading…',
+      confirm:
+        'Add four fictional grants with obligations (active, at risk, draft and closed) so you can see how Bursar looks when it is full?',
+      confirmYes: 'Yes, add them',
+      alreadyLoaded: 'The sample grants are already loaded, so nothing was added.',
+    },
   },
   onboarding: {
     heading: 'Start with one grant',
