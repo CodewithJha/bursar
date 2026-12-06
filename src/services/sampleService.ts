@@ -4,15 +4,16 @@ import { SAMPLE_GRANTS, sampleId } from '../config/sampleGrants';
 import type { Grant, Obligation, SampleLoadResult } from '../contracts';
 import type { ClockPort, Logger, StoragePort } from './ports';
 import { todayOf } from './shared';
+import type { StatusService } from './statusService';
 
-type Deps = { storage: StoragePort; clock: ClockPort; logger: Logger };
+type Deps = { storage: StoragePort; clock: ClockPort; logger: Logger; status: StatusService };
 
 export type SampleService = {
   /** Stores the sample grants that are missing; safe to call repeatedly. */
   loadSampleGrants(): Promise<SampleLoadResult>;
 };
 
-export function createSampleService({ storage, clock, logger }: Deps): SampleService {
+export function createSampleService({ storage, clock, logger, status }: Deps): SampleService {
   const today = todayOf(clock);
   const shift = (days: number): string =>
     new Date(Date.parse(`${today}T00:00:00Z`) + days * MS_PER_DAY)
@@ -63,6 +64,7 @@ export function createSampleService({ storage, clock, logger }: Deps): SampleSer
         // The grant goes last: its presence means the obligations were stored, so a retry repairs a partial load.
         for (const obligation of obligations) await storage.put(ENTITIES.obligation, obligation);
         await storage.put(ENTITIES.grant, grant);
+        await status.getGrantStatus(grantId);
         created += 1;
       }
       logger.info('sample.loaded', { created });

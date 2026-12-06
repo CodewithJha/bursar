@@ -38,6 +38,7 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
           Promise.reject(new AppError(ERROR_CODES.upstreamFailed, 'down', { retryable: true })),
       }
     : answers;
+  const status = createStatusService({ storage, jira, clock, config: DEFAULTS });
   const ready = vi.fn(() => Promise.resolve());
   const services: Services = {
     config: DEFAULTS,
@@ -46,14 +47,14 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
     obligations: createObligationService(deps),
     links: createLinkService(deps),
     letters: createLetterService({ confluence: { getPageText: vi.fn() }, logger: silentLogger }),
-    status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
+    status,
     reports: createReportService({
       ...deps,
       jira: fakeJira({}),
       publisher: fakePublisher(),
       config: DEFAULTS,
     }),
-    sample: createSampleService(deps),
+    sample: createSampleService({ ...deps, status }),
     context: { findRelated: vi.fn(() => Promise.resolve({ items: [], warnings: [] })) },
     ready,
   };

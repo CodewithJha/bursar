@@ -43,6 +43,7 @@ function setup(
   const storage = createMemoryStorage();
   const clock = fixedClock('2026-07-02T00:00:00.000Z');
   const deps = { storage, clock, ids: sequentialIds(), logger: silentLogger };
+  const status = createStatusService({ storage, jira, clock, config: DEFAULTS });
   const services: Services = {
     config: DEFAULTS,
     logger: silentLogger,
@@ -50,8 +51,8 @@ function setup(
     obligations: createObligationService(deps),
     links: createLinkService(deps),
     letters: createLetterService({ confluence: { getPageText }, logger: silentLogger }),
-    status: createStatusService({ storage, jira, clock, config: DEFAULTS }),
-    sample: createSampleService(deps),
+    status,
+    sample: createSampleService({ ...deps, status }),
     context: createContextService({
       storage,
       graph,

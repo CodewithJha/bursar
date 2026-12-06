@@ -61,6 +61,7 @@ export function createServices(): Services {
   const graph = createTwgAdapter({ send: forgeGraphQuery, config, logger, sleep });
   const projects = createProjectAdapter({ send: forgeJiraProject, logger, sleep });
   const deps = { storage, clock, ids, logger };
+  const status = createStatusService({ storage, jira, clock, config });
   return {
     config,
     logger,
@@ -68,10 +69,10 @@ export function createServices(): Services {
     obligations: createObligationService(deps),
     links: createLinkService(deps),
     letters: createLetterService({ confluence, logger }),
-    status: createStatusService({ storage, jira, clock, config }),
+    status,
     reports: createReportService({ ...deps, jira, publisher, config }),
     context: createContextService({ storage, graph, projects, config, logger }),
-    sample: createSampleService(deps),
+    sample: createSampleService({ ...deps, status }),
     ready: () =>
       migrated(() => runMigrations({ store: storage, clock, logger, migrations: MIGRATIONS })),
   };
