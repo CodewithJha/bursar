@@ -28,7 +28,9 @@ function setup(jiraPages = 1, truncated = false, failing = false) {
   const storage = createMemoryStorage();
   const clock = fixedClock('2026-07-02T00:00:00.000Z');
   const deps = { storage, clock, ids: sequentialIds(), logger: silentLogger };
-  const answers = fakeJira({ 'RLT-1': { issues: [issue('RLT-2')], pages: jiraPages, truncated } });
+  const answers = fakeJira({
+    'PROJ-1': { issues: [issue('PROJ-2')], pages: jiraPages, truncated },
+  });
   const jira: JiraPort = failing
     ? {
         searchLinkedIssues: () =>
@@ -108,7 +110,7 @@ describe('resolvers', () => {
         grantId,
         obligationId,
         type: 'epic',
-        value: 'RLT-1',
+        value: 'PROJ-1',
       }),
     ).toMatchObject({ ok: true });
     expect(await call(handlers, RESOLVERS.getGrant, { grantId })).toMatchObject({
@@ -230,11 +232,9 @@ describe('resolvers', () => {
       ok: true,
       data: {
         featureTwg: DEFAULTS.featureTwg,
-        featureScheduler: DEFAULTS.featureScheduler,
-        featureDemoSeed: DEFAULTS.featureDemoSeed,
         reportLeadDays: DEFAULTS.reportLeadDays,
       },
     });
-    expect(Object.keys((result as unknown as { data: object }).data)).toHaveLength(4);
+    expect(Object.keys((result as unknown as { data: object }).data)).toHaveLength(2);
   });
 });

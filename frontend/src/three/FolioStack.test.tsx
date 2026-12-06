@@ -8,8 +8,7 @@ import { FolioStack } from './FolioStack';
 
 vi.mock('@forge/bridge', () => ({ invoke: vi.fn() }));
 
-const config = (reportLeadDays: number): unknown =>
-  ok({ featureTwg: true, featureScheduler: true, featureDemoSeed: false, reportLeadDays });
+const config = (reportLeadDays: number): unknown => ok({ featureTwg: true, reportLeadDays });
 const MS_PER_DAY = 86_400_000;
 
 describe('FolioStack', () => {

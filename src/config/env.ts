@@ -25,8 +25,6 @@ const schema = z.object({
   maxLetterChars: z.coerce.number().int().min(1).default(DEFAULTS.maxLetterChars),
   twgMaxPages: z.coerce.number().int().min(1).default(DEFAULTS.twgMaxPages),
   featureTwg: flag(DEFAULTS.featureTwg),
-  featureScheduler: flag(DEFAULTS.featureScheduler),
-  featureDemoSeed: flag(DEFAULTS.featureDemoSeed),
 });
 
 export type Config = z.infer<typeof schema>;

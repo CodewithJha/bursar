@@ -33,7 +33,6 @@ describe('loadConfig', () => {
       [ENV_VARS.jiraMaxPages]: '2',
       [ENV_VARS.twgMaxPages]: '3',
       [ENV_VARS.featureTwg]: 'false',
-      [ENV_VARS.featureDemoSeed]: 'true',
       [ENV_VARS.progressByPoints]: 'true',
     });
     expect(config).toMatchObject({
@@ -42,7 +41,6 @@ describe('loadConfig', () => {
       jiraMaxPages: 2,
       twgMaxPages: 3,
       featureTwg: false,
-      featureDemoSeed: true,
       progressByPoints: true,
     });
   });

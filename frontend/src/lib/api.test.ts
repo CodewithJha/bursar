@@ -17,8 +17,6 @@ describe('request', () => {
       ok: true,
       data: {
         featureTwg: true,
-        featureScheduler: false,
-        featureDemoSeed: false,
         reportLeadDays: 14,
       },
       warnings: ['careful'],

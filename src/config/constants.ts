@@ -20,11 +20,9 @@ export const DEFAULTS = {
   /** Teamwork Graph pages fetched per query (25 items each); hitting it marks the result incomplete. */
   twgMaxPages: 2,
   featureTwg: true,
-  featureScheduler: false,
-  featureDemoSeed: false,
 } as const;
 
-/** Environment variable names (declared in docs/DEPLOYMENT.md). */
+/** Environment variable names (documented in docs/CONFIGURATION.md). */
 export const ENV_VARS = {
   logLevel: 'BURSAR_LOG_LEVEL',
   atRiskGap: 'BURSAR_AT_RISK_GAP',
@@ -36,8 +34,6 @@ export const ENV_VARS = {
   maxLetterChars: 'BURSAR_MAX_LETTER_CHARS',
   twgMaxPages: 'BURSAR_TWG_MAX_PAGES',
   featureTwg: 'BURSAR_FEATURE_TWG',
-  featureScheduler: 'BURSAR_FEATURE_SCHEDULER',
-  featureDemoSeed: 'BURSAR_FEATURE_DEMO_SEED',
 } as const;
 
 /** Version stamped on every stored record; bump with a migration when a record shape changes. */
@@ -79,7 +75,7 @@ export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 /** Upper bound the Jira search API accepts for maxResults. */
 export const JIRA_MAX_PAGE_SIZE = 100;
 
-/** Issue key such as RLT-12, as accepted for issue and epic links. */
+/** Issue key such as PROJ-12, as accepted for issue and epic links. */
 export const ISSUE_KEY_PATTERN = /^[A-Z][A-Z0-9]*-\d+$/;
 
 export const HTTP_STATUS = {
@@ -175,7 +171,7 @@ export const HEALTH_REASONS = {
 /** Obligation kinds that appear in an evidence pack. */
 export const EVIDENCE_KINDS = ['deliverable', 'indicator'] as const;
 
-/** Citation token such as [RLT-12]; capture group 1 is the issue key. Build a fresh global RegExp from it per use. */
+/** Citation token such as [PROJ-12]; capture group 1 is the issue key. Build a fresh global RegExp from it per use. */
 export const CITATION_KEY_PATTERN = '\\[([A-Z][A-Z0-9]*-\\d+)\\]';
 export const FIGURE_PATTERN = /\d/;
 /** Markdown list or heading prefix stripped before a line is split into sentences. */

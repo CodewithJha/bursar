@@ -117,7 +117,7 @@ const pack = {
   unavailableLinks: 0,
 };
 const data = {
-  getPublicConfig: { featureTwg: true, featureScheduler: false, featureDemoSeed: false },
+  getPublicConfig: { featureTwg: true },
   listGrants: { items: grants, skipped: 0 },
   getGrant: {
     grant: { ...grants[0], payload: { ...grants[0].payload, sourcePageId: '12345' } },

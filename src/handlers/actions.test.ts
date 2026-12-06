@@ -255,8 +255,8 @@ describe('report actions', () => {
   const period = { grantId: IDS.grant, periodStart: '2026-01-01', periodEnd: '2026-06-30' };
   const jira = (truncated = false): JiraPort =>
     fakeJira({
-      'RLT-1': {
-        issues: [issue('RLT-1', { isDone: true, resolvedAt: '2026-03-01T00:00:00.000Z' })],
+      'PROJ-1': {
+        issues: [issue('PROJ-1', { isDone: true, resolvedAt: '2026-03-01T00:00:00.000Z' })],
         truncated,
       },
     });
@@ -277,7 +277,7 @@ describe('report actions', () => {
     const { actions } = await seeded(true);
     expect(await actions.buildReportPack({ ...period, context: { cloudId: 'x' } })).toMatchObject({
       ok: true,
-      data: { pack: { allowedKeys: ['RLT-1'] }, truncated: true },
+      data: { pack: { allowedKeys: ['PROJ-1'] }, truncated: true },
       warnings: [WARNINGS.jiraTruncated],
     });
   });
@@ -294,7 +294,7 @@ describe('report actions', () => {
     const { actions, publisher } = await seeded();
     const result = await actions.publishReport({
       ...period,
-      narrativeMarkdown: 'Trained 1 coach [RLT-1].',
+      narrativeMarkdown: 'Trained 1 coach [PROJ-1].',
     });
     expect(result).toMatchObject({
       ok: true,
@@ -307,7 +307,7 @@ describe('report actions', () => {
     const { actions, publisher } = await seeded();
     const result = await actions.publishReport({
       ...period,
-      narrativeMarkdown: 'Trained 1 coach [RLT-1]. Reached 300 pupils.',
+      narrativeMarkdown: 'Trained 1 coach [PROJ-1]. Reached 300 pupils.',
     });
     expect(result).toMatchObject({
       ok: true,
