@@ -1,6 +1,6 @@
 {
   "name": "bursar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Grant-compliance co-pilot for nonprofits (Atlassian Forge).",
