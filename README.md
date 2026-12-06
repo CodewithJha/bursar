@@ -5,13 +5,15 @@ A Forge app for nonprofits that already run on Jira and Confluence.</p>
 
 <p align="center">
   <a href="https://github.com/CodewithJha/bursar/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/CodewithJha/bursar/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&color=2EA043"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-v1.0.0-A9481F">
+  <img alt="Version" src="https://img.shields.io/badge/version-v1.0.1-A9481F">
   <img alt="Atlassian Forge" src="https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white">
   <img alt="Jira and Confluence" src="https://img.shields.io/badge/Jira%20%2B%20Confluence-Rovo-2B5A5E">
   <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Node 24" src="https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white">
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-6E7781"></a>
 </p>
+
+<p align="center"><a href="https://youtu.be/6J2jYAjAaP4"><strong>Watch the 4-minute demo video</strong></a></p>
 
 <p align="center">
   <a href="#install">Install</a> &middot;
@@ -120,7 +122,7 @@ flowchart TB
 
 **From a link.** Installers must be site admins. Install on Jira first, then connect Confluence.
 
-[**Install Bursar for Jira and Confluence**](https://developer.atlassian.com/console/install/3f7f60be-2ff5-43aa-84bd-c1262c263249?signature=AYABeJ2OctcZFPrsOXrbjlxJIw4AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBilfJ8lDHm%2F8eD3j7kAFylgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9QL9FLh96JzoQCFwIBEIA7t7kPK15nQey4jrBZePjldlDapnBxEUlZJsVqE823hJ93nb88Vsg04P6crdP3VeAZcS2N8o1jCMnwJiwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFFBmGYYD5BjLZIP5fCZ0oDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkqJqHPjMvVZbsuQzAgEQgDtkoMRnt2atQuM0A4cldU9HviGHXsJ8aynVSCx97HDByeOcbf5X7iD5631ltDeL7jsnbfxGOWe5ZTNmDAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARHiA3TiCawr0XDgfbzFhpUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwQCieB2D7EoV8HtbcCARCAO9LMqa%2BerzEd2O8ezN%2BW8WPt%2BjmOZrj0BsAoOhyBkKCZS4uvR5%2BQ74sLdzxtKRHzBTsp8HPsm9LrDAL%2FAgAAAAAMAAAQAAAAAAAAAAAAAAAAAC0dcVBA2n7HEHGe5sVvA%2B3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIO1arOxFBG8AqQb8p1uJ1uYAnp3LL1%2BRQ1woEneu71jEaufojPv3hi32apXK1WeW4texCtw4SdKxu19hCzrWvkJ0Q%3D&product=jira&product=confluence)
+[**Install Bursar for Jira and Confluence**](https://developer.atlassian.com/console/install/3f7f60be-2ff5-43aa-84bd-c1262c263249?signature=AYABeAyfwNi3lp7tJ5ZdDrsKpPkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBilfJ8lDHm%2F8eD3j7kAFylgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE9QL9FLh96JzoQCFwIBEIA7t7kPK15nQey4jrBZePjldlDapnBxEUlZJsVqE823hJ93nb88Vsg04P6crdP3VeAZcS2N8o1jCMnwJiwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFFBmGYYD5BjLZIP5fCZ0oDAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMkqJqHPjMvVZbsuQzAgEQgDtkoMRnt2atQuM0A4cldU9HviGHXsJ8aynVSCx97HDByeOcbf5X7iD5631ltDeL7jsnbfxGOWe5ZTNmDAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARHiA3TiCawr0XDgfbzFhpUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwQCieB2D7EoV8HtbcCARCAO9LMqa%2BerzEd2O8ezN%2BW8WPt%2BjmOZrj0BsAoOhyBkKCZS4uvR5%2BQ74sLdzxtKRHzBTsp8HPsm9LrDAL%2FAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMva2tjRQ2oa3xE75b07EZ%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKjFHC7tVY6iTpEb2YWHIX%2BN8wCO8MqrB%2B0RQpjh0VgRu4OzYp8bEDf8J%2BBqVolh25sl%2FCK6yLg%2BwDDoVxfOe4T6Ig%3D&product=jira&product=confluence)
 
 **Tool access.** In Rovo chat, pick *Bursar Advisor*. To use the tools from an external MCP client, a site admin enables them under Connected apps in Atlassian Administration.
 
