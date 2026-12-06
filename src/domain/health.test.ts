@@ -26,6 +26,20 @@ const quarterGap: HealthThresholds = { atRiskGap: 0.25, reportLeadDays: 14 };
 describe('computeHealth', () => {
   const cases: [string, Partial<HealthInput>, HealthThresholds, string, string[]][] = [
     ['no linked work', { progress: progress(0, true) }, thresholds, 'unlinked', ['no_linked_work']],
+    [
+      'no linked work and past due',
+      { progress: progress(0, true), today: '2027-01-01' },
+      thresholds,
+      'overdue',
+      ['past_due'],
+    ],
+    [
+      'no linked work, due today',
+      { progress: progress(0, true), today: '2026-12-31' },
+      thresholds,
+      'unlinked',
+      ['no_linked_work'],
+    ],
     ['all done', { progress: progress(1) }, thresholds, 'complete', ['all_work_done']],
     [
       'all done beats past due',

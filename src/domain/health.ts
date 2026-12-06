@@ -51,19 +51,20 @@ function riskReasons(input: HealthInput, thresholds: HealthThresholds): HealthRe
   ].filter((entry) => entry !== null);
 }
 
+const pastDue = (input: HealthInput): Health => ({
+  status: 'overdue',
+  reasons: [reason(HEALTH_REASONS.pastDue, daysBetween(input.dueDate, input.today))],
+});
+
 export function computeHealth(input: HealthInput, thresholds: HealthThresholds): Health {
   if (input.progress.unlinked) {
+    if (input.today > input.dueDate) return pastDue(input);
     return { status: 'unlinked', reasons: [reason(HEALTH_REASONS.noLinkedWork)] };
   }
   if (input.progress.ratio >= 1) {
     return { status: 'complete', reasons: [reason(HEALTH_REASONS.allWorkDone)] };
   }
-  if (input.today > input.dueDate) {
-    return {
-      status: 'overdue',
-      reasons: [reason(HEALTH_REASONS.pastDue, daysBetween(input.dueDate, input.today))],
-    };
-  }
+  if (input.today > input.dueDate) return pastDue(input);
   const risks = riskReasons(input, thresholds);
   if (risks.length > 0) return { status: 'at_risk', reasons: risks };
   return {
